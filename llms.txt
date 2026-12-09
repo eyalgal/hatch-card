@@ -2,11 +2,12 @@
 
 > A Home Assistant dashboard card (`custom:hatch-card`) for Hatch Rest sound machines and other media players: light and sound in one card, with volume, sound, scenes, a sleep timer, a time selector, toddler lock, clock brightness and battery. With the optional Simple Timer Card integration, the sleep timer lives in Home Assistant and turns off the light and stops the sound when it ends. Installed through Marketplace (fka HACS); needs Home Assistant 2024.11 or later.
 
-This file is for AI assistants that write card YAML for users. Use only the options listed here or in the README. Do not invent option names or values.
+This file is for AI assistants that write card YAML for users. Use only the options listed here or in CONFIGURATION.md. Do not invent option names or values.
 
 ## Docs
 
-- [README](https://raw.githubusercontent.com/eyalgal/hatch-card/main/README.md): every option, with examples
+- [README](https://raw.githubusercontent.com/eyalgal/hatch-card/main/README.md): what the card does, install, what's new
+- [CONFIGURATION.md](https://raw.githubusercontent.com/eyalgal/hatch-card/main/CONFIGURATION.md): every option, with examples
 - [Releases](https://github.com/eyalgal/hatch-card/releases): what changed in each version
 - [Simple Timer Card integration](https://raw.githubusercontent.com/eyalgal/simple-timer-card-integration/main/llms.txt): the timer backend, its actions and events
 

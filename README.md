@@ -66,7 +66,8 @@ light too.
 The Hatch extras take any entity of the right kind: a `switch` for the toddler
 lock, a `light` for the clock, and a `sensor` for the battery.
 
-Needs Home Assistant 2024.11 or later. The Simple Timer Card integration needs
+Needs Home Assistant 2024.11 or later. The
+[Simple Timer Card integration](https://github.com/eyalgal/simple-timer-card-integration) needs
 2025.6 or later.
 
 ---

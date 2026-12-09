@@ -1,6 +1,6 @@
 # Hatch Card
 
-> A Home Assistant dashboard card (`custom:hatch-card`) for Hatch Rest sound machines and other media players: light and sound in one card, with volume, sound, scenes, a sleep timer, a time selector, toddler lock, clock brightness and battery. With the optional Simple Timer Card integration, the sleep timer lives in Home Assistant and turns off the light and stops the sound when it ends. Installed through Marketplace (fka HACS); needs Home Assistant 2024.11 or later.
+> A Home Assistant dashboard card (`custom:hatch-card`) for Hatch Rest sound machines and other media players: light and sound in one card, with volume, sound, scenes, a sleep timer, a time selector, toddler lock, clock brightness and battery. With the optional Simple Timer Card integration (https://github.com/eyalgal/simple-timer-card-integration), the sleep timer lives in Home Assistant and turns off the light and stops the sound when it ends. Installed through Marketplace (fka HACS); needs Home Assistant 2024.11 or later.
 
 This file is for AI assistants that write card YAML for users. Use only the options listed here or in CONFIGURATION.md. Do not invent option names or values.
 
@@ -10,6 +10,7 @@ This file is for AI assistants that write card YAML for users. Use only the opti
 - [CONFIGURATION.md](https://raw.githubusercontent.com/eyalgal/hatch-card/main/CONFIGURATION.md): every option, with examples
 - [Releases](https://github.com/eyalgal/hatch-card/releases): what changed in each version
 - [Simple Timer Card integration](https://raw.githubusercontent.com/eyalgal/simple-timer-card-integration/main/llms.txt): the timer backend, its actions and events
+- [Simple Timer Card](https://raw.githubusercontent.com/eyalgal/simple-timer-card/main/llms.txt): the card that shows these timers (with `storage: integration`)
 
 ## Minimal configs
 

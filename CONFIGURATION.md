@@ -32,7 +32,7 @@ Every option of [Hatch Card](README.md). The visual editor covers all of them.
 | `show_brightness_control`  | `boolean` | `false`             | Show the brightness slider in the expanded view.                                               |
 | `show_brightness_when_off` | `boolean` | `false`             | Show the brightness slider even when the light is off.                                         |
 | `show_timer`               | `boolean` | `false`             | Show the sleep timer row in the expanded view. See [Timer](#timer).                            |
-| `timer_source`             | `string`  | `auto`              | `auto`, `integration` (Simple Timer Card integration) or `entity` (a `timer.*` helper).        |
+| `timer_source`             | `string`  | `auto`              | `auto`, `integration` ([Simple Timer Card integration](https://github.com/eyalgal/simple-timer-card-integration)) or `entity` (a `timer.*` helper). |
 | `timer_entity`             | `string`  | `null`              | A `timer.*` helper. Optional with the integration.                                             |
 | `timer_presets`            | `array`   | `[15, 30, 60, 120]` | Timer presets in minutes.                                                                      |
 | `timer_step`               | `number`  | `5`                 | Minutes the − and + buttons remove or add (integration only).                                  |
@@ -271,7 +271,7 @@ The `scenes` option takes a list of scene objects. Each object can define its ow
 ### Toddler OK-to-wake nap timer
 
 
-With the Simple Timer Card integration, the card does it all: when the nap timer ends, the sound stops and the light turns green.
+With the [Simple Timer Card integration](https://github.com/eyalgal/simple-timer-card-integration), the card does it all: when the nap timer ends, the sound stops and the light turns green.
 
 ```yaml
 type: custom:hatch-card

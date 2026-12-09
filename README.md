@@ -5,7 +5,7 @@
 [![Community Forum](https://img.shields.io/badge/Community-Forum-5294E2.svg)](https://community.home-assistant.io/t/hatch-card-the-all-in-one-card-for-your-hatch-sound-machine/913174)
 [![Buy Me A Coffee](https://img.shields.io/badge/buy_me_a-coffee-yellow)](https://www.buymeacoffee.com/eyalgal)
 
-<img width="1000" alt="Hatch Card: a pink night light with a sleep timer, a green OK-to-wake card, and a card with brightness, sounds, scenes and timer controls" src="https://raw.githubusercontent.com/eyalgal/hatch-card/main/assets/readme-hero.png" />
+<img width="1000" alt="Hatch Card: a blue night light with a sleep timer, a green OK-to-wake card, and a card with brightness, sounds, scenes and timer controls" src="https://raw.githubusercontent.com/eyalgal/hatch-card/main/assets/readme-hero.png" />
 
 A card for the **Hatch Rest** sound machine: the night light, the sound and a
 sleep timer in one place. Built for Hatch, and it works with any speaker and

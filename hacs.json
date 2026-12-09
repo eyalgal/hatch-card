@@ -1,5 +1,6 @@
 {
   "name": "Hatch Card",
   "render_readme": true,
-  "filename": "hatch-card.js"
+  "filename": "hatch-card.js",
+  "homeassistant": "2024.11.0"
 }

@@ -7,9 +7,10 @@
 
 <img width="1000" alt="Hatch Card: a blue night light with a sleep timer, a green OK-to-wake card, and a card with brightness, sounds, scenes and timer controls" src="https://raw.githubusercontent.com/eyalgal/hatch-card/main/assets/readme-hero.png" />
 
-A card for the **Hatch Rest** sound machine: the night light, the sound and a
-sleep timer in one place. Built for Hatch, and it works with any speaker and
-light too.
+One card for a sound machine or speaker and its night light: sound, light and
+a sleep timer in one place. It works with any media player, with or without a
+light. It's built for the **Hatch Rest**, so Hatch owners also get the toddler
+lock, clock brightness and battery.
 
 ---
 

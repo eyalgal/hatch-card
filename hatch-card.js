@@ -31,34 +31,179 @@ const t=globalThis,i$1=t=>t,s$1=t.trustedTypes,e=s$1?s$1.createPolicy("lit-html"
  *
  * Author: eyalgal
  * License: MIT
- * Version: 1.6.0
+ * Version: 2.0.0
  */
 
-const cardVersion = "1.6.0";
+const cardVersion = "2.0.0";
 console.info(`%c HATCH-CARD %c v${cardVersion} `, "color: white; background: #039be5; font-weight: 700;", "color: #039be5; background: white; font-weight: 700;");
 
+// Keys are normalized with soundKey(): lower case, without spaces, "_" or "-".
 const SOUND_ICON_MAP = {
-    BrownNoise: "mdi:volume-high",
-    WhiteNoise: "mdi:waveform",
-    Ocean: "mdi:waves",
-    Thunderstorm: "mdi:weather-lightning",
-    Rain: "mdi:weather-rainy",
-    Water: "mdi:water",
-    Wind: "mdi:weather-windy",
-    Heartbeat: "mdi:heart-pulse",
-    Vacuum: "mdi:robot-vacuum",
-    Dryer: "mdi:tumble-dryer",
-    Fan: "mdi:fan",
-    ForestLake: "mdi:pine-tree",
-    CalmSea: "mdi:waves",
-    Crickets: "mdi:bug",
-    CampfireLake: "mdi:campfire",
-    Birds: "mdi:bird",
-    Brahms: "mdi:music-note",
-    Twinkle: "mdi:star-shooting",
-    RockABye: "mdi:music-box",
-    NONE: null,
+    brownnoise: "mdi:sine-wave",
+    whitenoise: "mdi:waveform",
+    ocean: "mdi:waves",
+    thunderstorm: "mdi:weather-lightning",
+    rain: "mdi:weather-rainy",
+    water: "mdi:water",
+    wind: "mdi:weather-windy",
+    heartbeat: "mdi:heart-pulse",
+    vacuum: "mdi:robot-vacuum",
+    dryer: "mdi:tumble-dryer",
+    fan: "mdi:fan",
+    forestlake: "mdi:pine-tree",
+    calmsea: "mdi:waves",
+    crickets: "mdi:bug",
+    campfirelake: "mdi:campfire",
+    birds: "mdi:bird",
+    brahms: "mdi:music-note",
+    twinkle: "mdi:star-shooting",
+    rockabye: "mdi:music-box",
 };
+
+// Hatch's bedtime and wake-up routines ("TimeForBed.CalmingMelody").
+const SOUND_GROUPS = [
+    { prefix: "timeforbed.", label: "Time for Bed", icon: "mdi:weather-night" },
+    { prefix: "timetorise.", label: "Time to Rise", icon: "mdi:weather-sunset-up" },
+];
+
+// Names that splitting the CamelCase id doesn't get right.
+const SOUND_NAME_OVERRIDES = {
+    rockabye: "Rock-a-Bye",
+    bedtimebirdcalls: "Bedtime Birdcalls",
+    ifyouresleepyandyouknowit: "If You're Sleepy and You Know It",
+};
+
+const SOUND_NAME_SMALL_WORDS = new Set(["a", "an", "and", "at", "for", "in", "of", "on", "the", "to"]);
+
+function soundKey(sound) {
+    return String(sound ?? "").toLowerCase().replace(/[\s_-]+/g, "");
+}
+
+function isNoSound(sound) {
+    const key = soundKey(sound);
+    return key === "" || key === "none";
+}
+
+function soundGroup(sound) {
+    const key = soundKey(sound);
+    return SOUND_GROUPS.find((group) => key.startsWith(group.prefix)) || null;
+}
+
+function getSoundIcon(sound) {
+    if (isNoSound(sound)) return null;
+    const group = soundGroup(sound);
+    if (group) return group.icon;
+    return SOUND_ICON_MAP[soundKey(sound)] || null;
+}
+
+// "BrownNoise" -> "Brown Noise", "TimeForBed.BedtimeBirdCalls" -> "Bedtime Birdcalls".
+function formatSoundName(sound) {
+    if (isNoSound(sound)) return "No sound";
+    let name = String(sound).trim();
+    if (soundGroup(name)) name = name.slice(name.indexOf(".") + 1);
+    const override = SOUND_NAME_OVERRIDES[soundKey(name)];
+    if (override) return override;
+    const words = name
+        .replace(/[_.]+/g, " ")
+        .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+        .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+        .split(/\s+/)
+        .filter(Boolean);
+    return words
+        .map((word, i) => {
+            const lower = word.toLowerCase();
+            if (i > 0 && SOUND_NAME_SMALL_WORDS.has(lower)) return lower;
+            return word.charAt(0).toUpperCase() + word.slice(1);
+        })
+        .join(" ");
+}
+
+// Sound options for a picker: plain sounds first, then one group per routine
+// type. Two sounds with the same readable name ("WhiteNoise" and
+// "White Noise") keep their id in brackets.
+function soundOptionGroups(sounds) {
+    const groups = [{ label: null, options: [] }, ...SOUND_GROUPS.map((g) => ({ label: g.label, prefix: g.prefix, options: [] }))];
+    for (const value of sounds) {
+        const group = soundGroup(value);
+        const target = group ? groups.find((g) => g.prefix === group.prefix) : groups[0];
+        target.options.push({ value, label: isNoSound(value) ? 'No sound' : formatSoundName(value) });
+    }
+    for (const group of groups) {
+        const seen = new Set();
+        for (const option of group.options) {
+            if (seen.has(option.label)) option.label = `${option.label} (${option.value})`;
+            seen.add(option.label);
+        }
+    }
+    return groups.filter((g) => g.options.length > 0);
+}
+
+const DEFAULT_TIMER_PRESETS = [15, 30, 60, 120];
+const DEFAULT_TIMER_STEP = 5;
+const TIMER_END_ACTIONS = ["turn_off_light", "stop_sound", "set_light_color", "set_volume"];
+const TIMER_METADATA_SOURCE = "hatch-card";
+const STC_DOMAIN = "simple_timer_card";
+const STC_URL = "https://github.com/eyalgal/simple-timer-card-integration";
+const STC_RETRY_MS = 30000;
+const STC_RESYNC_MS = 5000;
+
+// Options that did nothing since v1.3.0 (input_text timers) or were removed in v2.0.0.
+const LEGACY_OPTIONS = ["sync_hatch_timer", "timer_action_turn_off_light", "timer_action_light_color"];
+
+function isLegacyOption(key) {
+    return LEGACY_OPTIONS.includes(key) || key.startsWith("timer_action_");
+}
+
+// Media player features (MediaPlayerEntityFeature).
+const MP_FEATURE_PAUSE = 1;
+const MP_FEATURE_TURN_OFF = 256;
+const MP_FEATURE_STOP = 4096;
+
+function timerEntityProblem(entityId, hass) {
+    if (!entityId) return null;
+    if (typeof entityId !== "string" || !entityId.startsWith("timer.")) {
+        const legacy = typeof entityId === "string" && entityId.startsWith("input_text.")
+            ? " input_text timers stopped working in v1.3.0."
+            : "";
+        return `timer_entity "${entityId}" is not a timer helper (timer.*), so the card ignores it.${legacy}`;
+    }
+    if (hass?.states && !hass.states[entityId]) {
+        return `timer_entity "${entityId}" was not found.`;
+    }
+    return null;
+}
+
+function findTimerIntegration(hass) {
+    const states = hass?.states;
+    if (!states) return null;
+    return Object.keys(states)
+        .filter((id) => id.startsWith("sensor.") && states[id]?.attributes?.simple_timer_card_api != null)
+        .sort()[0] || null;
+}
+
+// Default end actions: turn off the light (when there is one) and stop the sound.
+function defaultTimerEndActions(hasLight) {
+    return hasLight ? ["turn_off_light", "stop_sound"] : ["stop_sound"];
+}
+
+function normalizeTimerEndActions(value, hasLight) {
+    if (value === undefined || value === null) return defaultTimerEndActions(hasLight);
+    const list = Array.isArray(value) ? value : [value];
+    const out = [];
+    for (const raw of list) {
+        const item = String(raw ?? "").trim().toLowerCase();
+        const expanded = item === "turn_off_both" ? ["turn_off_light", "stop_sound"] : [item];
+        for (const action of expanded) {
+            if (TIMER_END_ACTIONS.includes(action) && !out.includes(action)) out.push(action);
+        }
+    }
+    return out;
+}
+
+function rgbToHex(rgb) {
+    if (!Array.isArray(rgb) || rgb.length < 3) return null;
+    return "#" + rgb.slice(0, 3).map((v) => Math.max(0, Math.min(255, Math.round(Number(v) || 0))).toString(16).padStart(2, "0")).join("");
+}
 
 function formatTimerDuration(minutes) {
     if (minutes < 60) {
@@ -156,6 +301,7 @@ class HatchCard extends i {
             _config: {},
             _timerRemaining: { type: String },
             _timerPercent: { type: Number },
+            _timerPaused: { type: Boolean },
             _showControls: { type: Boolean },
             _pending: {},
             _sliderPreview: {},
@@ -177,6 +323,22 @@ class HatchCard extends i {
         this._pending = {};
         this._sliderPreview = null;
         this._sliderDrag = null;
+        this._timerPaused = false;
+        this._activeTimer = null;
+        this._stcSub = null;
+        this._stcConn = null;
+        this._stcWarned = false;
+        this._integrationCache = { states: null, id: null, at: 0 };
+        this._timerWarning = null;
+        this._onStcConnectionReady = () => {
+            // Server-side subscriptions are gone after a reconnect.
+            if (this._stcSub) {
+                this._stcSub.unsub = null;
+                this._stcSub.status = "error";
+                this._stcSub.retryAt = 0;
+            }
+            this._syncTimerSubscription();
+        };
     }
 
     setConfig(config) {
@@ -192,8 +354,9 @@ class HatchCard extends i {
             show_brightness_control: false,
             show_brightness_when_off: false,
             show_timer: false,
+            timer_source: "auto",
             timer_entity: null,
-            sync_hatch_timer: true,
+            timer_step: DEFAULT_TIMER_STEP,
             show_time: false,
             time_entity: null,
             time_name: null,
@@ -217,7 +380,7 @@ class HatchCard extends i {
             hold_action: { action: "more-info" },
             double_tap_action: { action: "none" },
             volume_click_control: true,
-            timer_presets: [15, 30, 60, 120],
+            timer_presets: DEFAULT_TIMER_PRESETS,
             scenes: [],
             scenes_per_row: 4,
             controls_order: [
@@ -235,6 +398,9 @@ class HatchCard extends i {
         };
 
         this._config.volume_step = parseFloat(this._config.volume_step) || 0.01;
+        const step = parseFloat(this._config.timer_step);
+        this._config.timer_step = step > 0 ? step : DEFAULT_TIMER_STEP;
+        this._timerWarning = null;
 
         if (oldResponsiveBg === false) {
             this._config.background_mode = "none";
@@ -258,12 +424,23 @@ class HatchCard extends i {
     connectedCallback() {
         super.connectedCallback();
         this._startTimerUpdate();
+        this._syncTimerSubscription();
     }
 
     disconnectedCallback() {
         super.disconnectedCallback();
         this._stopTimerUpdate();
         this._clearHoldTimer();
+        this._dropTimerSubscription();
+        this._unwatchStcConnection();
+    }
+
+    updated(changedProps) {
+        super.updated?.(changedProps);
+        if (changedProps.has('hass') || changedProps.has('_config')) {
+            this._syncTimerSubscription();
+            this._warnTimerSetup();
+        }
     }
 
     _startTimerUpdate() {
@@ -279,55 +456,231 @@ class HatchCard extends i {
         }
     }
 
-    _getTimerEntity() {
-        const id = this._config.timer_entity;
-        if (!id) return null;
-        return this.hass?.states?.[id] || null;
+    // === Timer source ===
+    //
+    // A valid timer.* helper in timer_entity wins, because users may have
+    // automations on timer.finished. Otherwise the Simple Timer Card
+    // integration (its sensor with the simple_timer_card_api attribute).
+
+    _timerIntegrationEntity() {
+        const states = this.hass?.states;
+        if (!states) return null;
+        const cache = this._integrationCache;
+        if (cache.id && states[cache.id]?.attributes?.simple_timer_card_api != null) return cache.id;
+        const now = Date.now();
+        if (cache.states === states || (cache.states && now - cache.at < 5000)) return null;
+        cache.states = states;
+        cache.at = now;
+        cache.id = findTimerIntegration(this.hass);
+        return cache.id;
+    }
+
+    _validTimerHelper() {
+        const id = this._config?.timer_entity;
+        return id && !timerEntityProblem(id, this.hass) ? id : null;
+    }
+
+    _timerMode() {
+        const source = this._config?.timer_source || 'auto';
+        if (source === 'integration') return this._timerIntegrationEntity() ? 'integration' : null;
+        if (source === 'entity') return this._validTimerHelper() ? 'entity' : null;
+        if (this._validTimerHelper()) return 'entity';
+        return this._timerIntegrationEntity() ? 'integration' : null;
+    }
+
+    _warnTimerSetup() {
+        if (!this.hass || !this._config) return;
+        let problem = timerEntityProblem(this._config.timer_entity, this.hass);
+        if (!problem && this._config.timer_source === 'integration' && !this._timerIntegrationEntity()) {
+            problem = `timer_source is "integration", but the Simple Timer Card integration is not installed (${STC_URL}).`;
+        }
+        if (!problem || this._timerWarning === problem) return;
+        this._timerWarning = problem;
+        console.warn(`Hatch Card: ${problem}`);
+    }
+
+    // === Simple Timer Card integration: live timers ===
+    //
+    // Same contract as Simple Timer Card's _subscribeTimerList: a snapshot
+    // ({type: "timers"}) and then one {type: "change"} per update. Resubscribe
+    // after a reconnect, retry after errors, and resync when the number of
+    // active timers stops matching the sensor state.
+
+    _syncTimerSubscription() {
+        const entityId = this.isConnected && this._timerMode() === 'integration' ? this._timerIntegrationEntity() : null;
+        let sub = this._stcSub;
+        if (!entityId) {
+            if (sub) this._dropTimerSubscription();
+            return;
+        }
+        const conn = this.hass?.connection;
+        if (!conn || typeof conn.subscribeMessage !== 'function') return;
+        if (this._stcConn !== conn) {
+            this._unwatchStcConnection();
+            this._stcConn = conn;
+            try { conn.addEventListener?.('ready', this._onStcConnectionReady); } catch (_) {}
+        }
+        const st = this.hass.states[entityId];
+        if (!st || st.state === 'unavailable' || st.state === 'unknown') {
+            if (sub) this._dropTimerSubscription();
+            return;
+        }
+        if (sub && (sub.entityId !== entityId || sub.conn !== conn)) {
+            this._dropTimerSubscription();
+            sub = null;
+        }
+        const now = Date.now();
+        if (sub?.status === 'pending') return;
+        if (sub?.status === 'error' && now < sub.retryAt) return;
+        if (sub?.status === 'ready') {
+            const expected = Number(st.state);
+            let active = 0;
+            for (const item of sub.timers.values()) if (item.status === 'active') active++;
+            if (!Number.isFinite(expected) || expected === active) {
+                sub.mismatchSince = null;
+                return;
+            }
+            if (sub.mismatchSince == null) sub.mismatchSince = now;
+            if (now - sub.mismatchSince < STC_RESYNC_MS) return;
+        }
+        this._subscribeTimers(conn, entityId, sub);
+    }
+
+    _subscribeTimers(conn, entityId, previous) {
+        if (previous) this._safeUnsubscribe(previous.unsub);
+        const sub = { conn, entityId, status: 'pending', timers: previous?.timers || new Map(), unsub: null, retryAt: 0, mismatchSince: null };
+        this._stcSub = sub;
+        let pending;
+        try {
+            pending = conn.subscribeMessage(
+                (msg) => this._handleTimerMessage(sub, msg),
+                { type: `${STC_DOMAIN}/item/subscribe`, entity_id: entityId },
+                { resubscribe: false }
+            );
+        } catch (err) {
+            pending = Promise.reject(err);
+        }
+        Promise.resolve(pending).then((unsub) => {
+            if (this._stcSub !== sub) {
+                this._safeUnsubscribe(unsub);
+                return;
+            }
+            sub.unsub = unsub;
+        }, (err) => {
+            if (this._stcSub !== sub) return;
+            sub.status = 'error';
+            sub.retryAt = Date.now() + STC_RETRY_MS;
+            sub.timers = new Map();
+            if (!this._stcWarned) {
+                this._stcWarned = true;
+                console.warn(`Hatch Card: could not subscribe to ${entityId}.`, err);
+            }
+        });
+    }
+
+    _handleTimerMessage(sub, msg) {
+        if (this._stcSub !== sub || !msg) return;
+        const now = Date.now();
+        if (msg.type === 'timers') {
+            const next = new Map();
+            for (const raw of Array.isArray(msg.timers) ? msg.timers : []) {
+                if (raw && raw.timer_id != null) next.set(String(raw.timer_id), { ...raw, timer_id: String(raw.timer_id), _received_at: now });
+            }
+            sub.timers = next;
+            sub.status = 'ready';
+            sub.mismatchSince = null;
+        } else if (msg.type === 'change' && msg.timer && msg.timer.timer_id != null) {
+            const timerId = String(msg.timer.timer_id);
+            if (msg.event_type === 'removed') sub.timers.delete(timerId);
+            else sub.timers.set(timerId, { ...msg.timer, timer_id: timerId, _received_at: now });
+        } else {
+            return;
+        }
+        this._updateTimer();
+    }
+
+    _safeUnsubscribe(unsub) {
+        if (typeof unsub !== 'function') return;
+        try { Promise.resolve(unsub()).catch(() => {}); } catch (_) {}
+    }
+
+    _dropTimerSubscription() {
+        const sub = this._stcSub;
+        this._stcSub = null;
+        if (sub) this._safeUnsubscribe(sub.unsub);
+    }
+
+    _unwatchStcConnection() {
+        if (!this._stcConn) return;
+        try { this._stcConn.removeEventListener?.('ready', this._onStcConnectionReady); } catch (_) {}
+        this._stcConn = null;
+    }
+
+    // This card's timer: the newest running or paused timer that a Hatch card
+    // started for the same media player. Finished, cancelled and other timers
+    // are left to Simple Timer Card.
+    _findIntegrationTimer() {
+        const sub = this._stcSub;
+        if (!sub) return null;
+        const mediaPlayer = this._config?.media_player_entity;
+        let best = null;
+        for (const item of sub.timers.values()) {
+            if (item.status !== 'active' && item.status !== 'paused') continue;
+            const meta = item.metadata && typeof item.metadata === 'object' ? item.metadata : {};
+            if (meta.source !== TIMER_METADATA_SOURCE || meta.media_player !== mediaPlayer) continue;
+            if (!best || (Date.parse(item.created_at) || 0) >= (Date.parse(best.created_at) || 0)) best = item;
+        }
+        return best;
+    }
+
+    // { source, id, remaining, total, paused } for the running timer, or null.
+    _currentTimer() {
+        const mode = this._timerMode();
+        if (mode === 'integration') {
+            const item = this._findIntegrationTimer();
+            if (!item) return null;
+            const total = Math.max(Number(item.total_duration) || 0, Number(item.created_duration) || 0);
+            if (item.status === 'paused') {
+                const remaining = Math.max(0, Number(item.paused_remaining ?? item.remaining) || 0);
+                return { source: 'integration', id: item.timer_id, remaining, total, paused: true };
+            }
+            const endMs = item._received_at + Math.max(0, Number(item.remaining) || 0) * 1000;
+            const remaining = Math.max(0, Math.ceil((endMs - Date.now()) / 1000));
+            return { source: 'integration', id: item.timer_id, remaining, total, paused: false };
+        }
+        if (mode === 'entity') {
+            const timerEntity = this.hass?.states?.[this._config.timer_entity];
+            if (!timerEntity?.attributes) return null;
+            const total = _parseHADurationToSeconds(timerEntity.attributes.duration) || 0;
+            if (timerEntity.state === 'active') {
+                const endMs = timerEntity.attributes.finishes_at ? Date.parse(timerEntity.attributes.finishes_at) : NaN;
+                const remaining = !isNaN(endMs)
+                    ? Math.max(0, Math.ceil((endMs - Date.now()) / 1000))
+                    : (_parseHADurationToSeconds(timerEntity.attributes.remaining) || 0);
+                return { source: 'entity', id: this._config.timer_entity, remaining, total, paused: false };
+            }
+            if (timerEntity.state === 'paused') {
+                const remaining = _parseHADurationToSeconds(timerEntity.attributes.remaining) || 0;
+                return { source: 'entity', id: this._config.timer_entity, remaining, total, paused: true };
+            }
+        }
+        return null;
     }
 
     _updateTimer() {
-        const timerEntity = this._getTimerEntity();
-        if (!timerEntity || !timerEntity.attributes) {
+        if (this._config && this.hass && this._stcSub?.status !== 'pending') this._syncTimerSubscription();
+        const timer = this._config && this.hass ? this._currentTimer() : null;
+        if (!timer || timer.remaining <= 0) {
+            this._activeTimer = null;
             this._timerRemaining = '';
             this._timerPercent = 0;
+            this._timerPaused = false;
             return;
         }
-
-        const state = timerEntity.state;
-        const durationSeconds = _parseHADurationToSeconds(timerEntity.attributes.duration) || null;
-
-        if (state === 'active') {
-            const finishesAt = timerEntity.attributes.finishes_at;
-            const endMs = finishesAt ? Date.parse(finishesAt) : null;
-            let remainingSeconds;
-            if (endMs && !isNaN(endMs)) {
-                remainingSeconds = Math.max(0, Math.ceil((endMs - Date.now()) / 1000));
-            } else {
-                remainingSeconds = _parseHADurationToSeconds(timerEntity.attributes.remaining) || 0;
-            }
-
-            this._timerRemaining = remainingSeconds > 0 ? _formatClockFromSeconds(remainingSeconds) : '';
-            if (durationSeconds && durationSeconds > 0) {
-                this._timerPercent = Math.min(100, Math.max(0, (remainingSeconds / durationSeconds) * 100));
-            } else {
-                this._timerPercent = remainingSeconds > 0 ? 100 : 0;
-            }
-            return;
-        }
-
-        if (state === 'paused') {
-            const remainingSeconds = _parseHADurationToSeconds(timerEntity.attributes.remaining) || 0;
-            this._timerRemaining = remainingSeconds > 0 ? _formatClockFromSeconds(remainingSeconds) : '';
-            if (durationSeconds && durationSeconds > 0) {
-                this._timerPercent = Math.min(100, Math.max(0, (remainingSeconds / durationSeconds) * 100));
-            } else {
-                this._timerPercent = remainingSeconds > 0 ? 100 : 0;
-            }
-            return;
-        }
-
-        this._timerRemaining = '';
-        this._timerPercent = 0;
+        this._activeTimer = timer;
+        this._timerRemaining = _formatClockFromSeconds(timer.remaining);
+        this._timerPercent = timer.total > 0 ? Math.min(100, Math.max(0, (timer.remaining / timer.total) * 100)) : 100;
+        this._timerPaused = timer.paused;
     }
 
     render() {
@@ -383,7 +736,14 @@ class HatchCard extends i {
 
         const volumeLevel = this._getVolumeLevel();
         const volumePercent = Math.round(volumeLevel * 100);
-        const soundMode = mediaState.attributes.sound_mode || 'None';
+        const soundMode = mediaState.attributes.sound_mode;
+        const soundIcon = getSoundIcon(soundMode);
+        const placeholders = {
+            volume: volumePercent,
+            sound: this._soundLabel(mediaState),
+            favorite: mediaState.attributes.current_favorite_name || '',
+            brightness: hasLight ? brightnessPercent : '',
+        };
 
         let name = this._config.name;
         let secondaryInfo = '';
@@ -391,25 +751,21 @@ class HatchCard extends i {
 
         if (hasLight) {
             name = name || lightState.attributes.friendly_name;
-            activeIcon = this._userProvidedIcon || mediaState.attributes.icon || SOUND_ICON_MAP[soundMode] || this._config.icon;
-            if (this._config.secondary_info && this._config.secondary_info.trim() !== '') {
-                secondaryInfo = this._config.secondary_info
-                    .replace('{volume}', volumePercent)
-                    .replace('{sound}', soundMode)
-                    .replace('{brightness}', brightnessPercent);
-            }
+            activeIcon = this._userProvidedIcon || mediaState.attributes.icon || soundIcon || this._config.icon;
+            secondaryInfo = this._formatSecondaryInfo(this._config.secondary_info, placeholders);
         } else {
             name = name || mediaState.attributes.media_title || mediaState.attributes.friendly_name;
-            activeIcon = this._userProvidedIcon || mediaState.attributes.entity_picture || mediaState.attributes.icon || SOUND_ICON_MAP[soundMode] || this._config.icon;
-            secondaryInfo = mediaState.attributes.media_artist || (this._config.secondary_info ? this._config.secondary_info.replace('{volume}', volumePercent).replace('{sound}', soundMode) : '');
+            activeIcon = this._userProvidedIcon || mediaState.attributes.entity_picture || mediaState.attributes.icon || soundIcon || this._config.icon;
+            secondaryInfo = mediaState.attributes.media_artist || this._formatSecondaryInfo(this._config.secondary_info, placeholders);
         }
 
         const cardStyle = this._getCardBackgroundStyle(lightColorRgb, volumePercent, hasLight);
 
-        if (this._timerRemaining && secondaryInfo) {
-            secondaryInfo = `${secondaryInfo} • ${this._timerRemaining}`;
-        } else if (this._timerRemaining) {
-            secondaryInfo = this._timerRemaining;
+        const timerText = this._timerRemaining ? `${this._timerRemaining}${this._timerPaused ? ' (paused)' : ''}` : '';
+        if (timerText && secondaryInfo) {
+            secondaryInfo = `${secondaryInfo} • ${timerText}`;
+        } else if (timerText) {
+            secondaryInfo = timerText;
         }
 
         const isVertical = this._config.layout === 'vertical';
@@ -424,7 +780,7 @@ class HatchCard extends i {
                 case 'volume_presets': return this._config.volume_presets && this._config.volume_presets.length > 0;
                 case 'sound': return this._config.show_sound_control && mediaState.attributes.sound_mode_list && mediaState.attributes.sound_mode_list.length > 0;
                 case 'scenes': return this._config.show_scenes;
-                case 'timer': return this._config.show_timer && !!this._config.timer_entity && this._config.timer_entity.startsWith('timer.');
+                case 'timer': return this._config.show_timer && !!this._timerMode();
                 case 'time': return this._config.show_time && !!this._config.time_entity;
                 case 'toddler_lock': return this._config.show_toddler_lock;
                 default: return false;
@@ -568,7 +924,7 @@ class HatchCard extends i {
                 render: () => this._renderScenesControl(lightColor, hasLight),
             },
             timer: {
-                is_visible: () => this._config.show_timer && !!this._config.timer_entity && this._config.timer_entity.startsWith('timer.'),
+                is_visible: () => this._config.show_timer && !!this._timerMode(),
                 render: () => this._renderTimerControl(lightColor),
             },
             time: {
@@ -687,6 +1043,20 @@ class HatchCard extends i {
         `;
     }
 
+    // The favorite's name when one is playing, else the readable sound name.
+    _soundLabel(mediaState) {
+        const favorite = mediaState.attributes.current_favorite_name;
+        if (favorite) return favorite;
+        return formatSoundName(mediaState.attributes.sound_mode);
+    }
+
+    _formatSecondaryInfo(template, values) {
+        if (typeof template !== 'string' || template.trim() === '') return '';
+        return template
+            .replace(/\{(volume|sound|favorite|brightness)\}/g, (_, key) => String(values[key] ?? ''))
+            .trim();
+    }
+
     _renderSoundSelect(mediaState) {
         const soundListFromAttr = mediaState.attributes.sound_mode_list;
         if (!soundListFromAttr || !Array.isArray(soundListFromAttr)) {
@@ -699,12 +1069,9 @@ class HatchCard extends i {
             fullSoundList.unshift(selectedOption);
         }
 
-        const items = fullSoundList.map((option) => ({
-            label: option === 'NONE' ? 'No Sound' : option,
-            value: option,
-        }));
-
+        const groups = soundOptionGroups(fullSoundList);
         const stop = (e) => e.stopPropagation();
+        const renderOption = (it) => b`<option value="${it.value}" ?selected="${it.value === selectedOption}">${it.label}</option>`;
 
         return b`
             <div class="select-wrapper">
@@ -716,7 +1083,9 @@ class HatchCard extends i {
                     @click="${stop}"
                     @touchstart="${stop}"
                 >
-                    ${items.map((it) => b`<option value="${it.value}" ?selected="${it.value === selectedOption}">${it.label}</option>`)}
+                    ${groups.map((group) => group.label
+                        ? b`<optgroup label="${group.label}">${group.options.map(renderOption)}</optgroup>`
+                        : group.options.map(renderOption))}
                 </select>
                 <ha-icon class="select-arrow" icon="mdi:menu-down"></ha-icon>
             </div>
@@ -906,11 +1275,45 @@ class HatchCard extends i {
     }
 
     _renderTimerControl(lightColor) {
-        const timerEntityId = this._config.timer_entity;
-        const hasTimerEntity = !!timerEntityId && timerEntityId.startsWith('timer.');
-        const hasActiveTimer = !!this._timerRemaining;
+        const mode = this._timerMode();
+        if (!mode) return b``;
+        const timer = this._activeTimer;
 
-        if (!hasTimerEntity) return b``;
+        if (mode === 'integration' && timer) {
+            const step = this._config.timer_step;
+            const stepLabel = formatTimerDuration(step);
+            const canSubtract = timer.remaining > step * 60;
+            return b`
+                <div class="control-row">
+                    <ha-icon icon="mdi:timer-outline"></ha-icon>
+                    <div class="timer-buttons">
+                        <button
+                            class="action-button"
+                            ?disabled="${!canSubtract}"
+                            aria-label="Remove ${stepLabel}"
+                            @click="${() => this._adjustTimer(-step)}"
+                            style="--control-color: ${lightColor}"
+                        >−${stepLabel}</button>
+                        <button
+                            class="action-button"
+                            aria-label="Add ${stepLabel}"
+                            @click="${() => this._adjustTimer(step)}"
+                            style="--control-color: ${lightColor}"
+                        >+${stepLabel}</button>
+                        <button
+                            class="action-button"
+                            aria-label="${timer.paused ? 'Resume timer' : 'Pause timer'}"
+                            @click="${() => this._toggleTimerPause()}"
+                            style="--control-color: ${lightColor}"
+                        ><ha-icon icon="${timer.paused ? 'mdi:play' : 'mdi:pause'}"></ha-icon></button>
+                        <button
+                            class="action-button danger"
+                            @click="${() => this._cancelTimer()}"
+                        >Cancel</button>
+                    </div>
+                </div>
+            `;
+        }
 
         return b`
             <div class="control-row">
@@ -925,7 +1328,7 @@ class HatchCard extends i {
                             ${preset.label}
                         </button>
                     `)}
-                    ${hasActiveTimer ? b`
+                    ${timer ? b`
                         <button
                             class="action-button danger"
                             @click="${() => this._cancelTimer()}"
@@ -1404,42 +1807,167 @@ class HatchCard extends i {
         return `${pad(h)}:${pad(m)}:${pad(ss)}`;
     }
 
-    _setTimer(minutes) {
+    async _callTimerService(service, data) {
+        const entityId = this._timerIntegrationEntity();
+        if (!entityId) return false;
+        try {
+            await this.hass.callService(STC_DOMAIN, service, data, { entity_id: entityId });
+            return true;
+        } catch (err) {
+            console.warn(`Hatch Card: ${STC_DOMAIN}.${service} failed.`, err);
+            return false;
+        }
+    }
+
+    async _setTimer(minutes) {
         this._vibrate();
-        const timerEntityId = this._config.timer_entity;
-        if (!timerEntityId || !timerEntityId.startsWith('timer.')) {
+        const duration = this._formatDurationForService(minutes * 60);
+        const mode = this._timerMode();
+
+        if (mode === 'entity') {
+            this.hass.callService('timer', 'start', {
+                entity_id: this._config.timer_entity,
+                duration,
+            });
             return;
         }
+        if (mode !== 'integration') return;
 
-        const totalSeconds = minutes * 60;
-        const serviceDuration = this._formatDurationForService(totalSeconds);
+        const existing = this._findIntegrationTimer();
+        if (existing) await this._callTimerService('cancel_timer', { timer_id: existing.timer_id });
+        await this._callTimerService('create_timer', this._integrationTimerData(duration));
+    }
 
-        this.hass.callService('timer', 'start', {
-            entity_id: timerEntityId,
-            duration: serviceDuration
-        });
+    // Shown on every Simple Timer Card with storage: integration, so it
+    // carries the card's name, icon and light color.
+    _integrationTimerData(duration) {
+        const data = {
+            duration,
+            name: this._timerName(),
+            metadata: { source: TIMER_METADATA_SOURCE, media_player: this._config.media_player_entity },
+        };
+        const icon = this._timerIcon();
+        if (icon) data.icon = icon;
+        const color = this._timerColor();
+        if (color) data.color = color;
+        const actions = this._buildTimerEndActions();
+        if (actions.length > 0) data.actions = actions;
+        return data;
+    }
 
-        if (this._config.sync_hatch_timer !== false && this.hass.services.hatch?.set_timer) {
-            this.hass.callService('hatch', 'set_timer', {
-                entity_id: this._config.media_player_entity,
-                duration: minutes
-            });
+    _timerName() {
+        if (this._config.name) return String(this._config.name);
+        const states = this.hass.states;
+        const light = this._config.light_entity ? states[this._config.light_entity] : null;
+        const media = states[this._config.media_player_entity];
+        if (light?.attributes?.friendly_name) return light.attributes.friendly_name.replace(/\s+light$/i, '');
+        if (media?.attributes?.friendly_name) return media.attributes.friendly_name.replace(/\s+media player$/i, '');
+        return 'Hatch';
+    }
+
+    _timerIcon() {
+        const isIcon = (v) => typeof v === 'string' && /^[\w-]+:[\w-]+$/.test(v);
+        if (isIcon(this._userProvidedIcon)) return this._userProvidedIcon;
+        const media = this.hass.states[this._config.media_player_entity];
+        const soundIcon = getSoundIcon(media?.attributes?.sound_mode);
+        if (soundIcon) return soundIcon;
+        return isIcon(this._config.icon) ? this._config.icon : null;
+    }
+
+    _timerColor() {
+        const light = this._config.light_entity ? this.hass.states[this._config.light_entity] : null;
+        if (!light || light.state !== 'on') return null;
+        const rgb = light.attributes.rgb_color;
+        if (!Array.isArray(rgb) || rgb.join(',') === '0,0,0') return rgbToHex(COLOR_NAMES['warm white']);
+        return rgbToHex(rgb);
+    }
+
+    _timerEndActions() {
+        return normalizeTimerEndActions(this._config.timer_end_actions, !!this._config.light_entity);
+    }
+
+    // The action list the integration runs when the timer ends: plain action
+    // calls only, so they also run for users who are not administrators.
+    _buildTimerEndActions() {
+        const c = this._config;
+        const chosen = this._timerEndActions();
+        const mediaPlayer = c.media_player_entity;
+        const light = c.light_entity;
+        const steps = [];
+
+        if (chosen.includes('set_volume')) {
+            const volume = parseFloat(c.timer_end_volume);
+            if (!isNaN(volume)) {
+                steps.push({
+                    action: 'media_player.volume_set',
+                    target: { entity_id: mediaPlayer },
+                    data: { volume_level: Math.max(0, Math.min(100, volume)) / 100 },
+                });
+            }
         }
+        if (chosen.includes('stop_sound')) {
+            steps.push({ action: `media_player.${this._stopSoundService()}`, target: { entity_id: mediaPlayer } });
+        }
+        if (light) {
+            const color = this._timerEndLightColor();
+            if (chosen.includes('set_light_color') && color) {
+                const data = { rgb_color: color };
+                const brightness = parseInt(c.timer_end_brightness, 10);
+                if (brightness >= 1 && brightness <= 100) data.brightness_pct = brightness;
+                steps.push({ action: 'light.turn_on', target: { entity_id: light }, data });
+            } else if (chosen.includes('turn_off_light')) {
+                steps.push({ action: 'light.turn_off', target: { entity_id: light } });
+            }
+        }
+        return steps;
+    }
+
+    _timerEndLightColor() {
+        const value = this._config.timer_end_light_color;
+        if (Array.isArray(value) && value.length >= 3) return value.slice(0, 3).map((v) => Math.max(0, Math.min(255, parseInt(v, 10) || 0)));
+        if (typeof value === 'string') return parseColorInput(value);
+        return null;
+    }
+
+    // Hatch players support media_stop but not turn_off; other players may differ.
+    _stopSoundService() {
+        const features = Number(this.hass.states[this._config.media_player_entity]?.attributes?.supported_features) || 0;
+        if (features & MP_FEATURE_STOP) return 'media_stop';
+        if (features & MP_FEATURE_TURN_OFF) return 'turn_off';
+        if (features & MP_FEATURE_PAUSE) return 'media_pause';
+        return 'media_stop';
+    }
+
+    _adjustTimer(minutes) {
+        const timer = this._activeTimer;
+        if (!timer || timer.source !== 'integration') return;
+        this._vibrate();
+        const duration = this._formatDurationForService(Math.abs(minutes) * 60);
+        this._callTimerService(minutes > 0 ? 'add_time' : 'subtract_time', { timer_id: timer.id, duration });
+    }
+
+    _toggleTimerPause() {
+        const timer = this._activeTimer;
+        if (!timer || timer.source !== 'integration') return;
+        this._vibrate();
+        this._callTimerService(timer.paused ? 'unpause_timer' : 'pause_timer', { timer_id: timer.id });
     }
 
     _cancelTimer() {
         this._vibrate();
-        const timerEntityId = this._config.timer_entity;
-        if (timerEntityId && timerEntityId.startsWith('timer.')) {
-            this.hass.callService('timer', 'cancel', { entity_id: timerEntityId });
-        }
-        if (this._config.sync_hatch_timer !== false && this.hass.services.hatch?.cancel_timer) {
-            this.hass.callService('hatch', 'cancel_timer', { entity_id: this._config.media_player_entity });
+        const timer = this._activeTimer;
+        if (!timer) return;
+        if (timer.source === 'entity') {
+            this.hass.callService('timer', 'cancel', { entity_id: timer.id });
+        } else {
+            this._callTimerService('cancel_timer', { timer_id: timer.id });
         }
     }
 
     _getTimerPresets() {
-        const presets = this._config.timer_presets || [15, 30, 60, 120];
+        const presets = Array.isArray(this._config.timer_presets) && this._config.timer_presets.length
+            ? this._config.timer_presets
+            : DEFAULT_TIMER_PRESETS;
         return presets.map(minutes => ({ label: formatTimerDuration(minutes), value: minutes }));
     }
 
@@ -1537,10 +2065,13 @@ class HatchCard extends i {
                     enabled = !!c.show_sound_control && Array.isArray(soundModes) && soundModes.length > 0;
                     break;
                 case 'scenes':
-                    enabled = !!c.show_scenes && Array.isArray(c.scenes) && c.scenes.length > 0;
+                    if (!!c.show_scenes && Array.isArray(c.scenes) && c.scenes.length > 0) {
+                        const perRow = Math.max(1, parseInt(c.scenes_per_row, 10) || 4);
+                        rows += Math.ceil(c.scenes.length / perRow);
+                    }
                     break;
                 case 'timer':
-                    enabled = !!c.show_timer && !!c.timer_entity && typeof c.timer_entity === 'string' && c.timer_entity.startsWith('timer.');
+                    enabled = !!c.show_timer && !!this._timerMode();
                     break;
                 case 'time':
                     enabled = !!c.show_time && !!c.time_entity;
@@ -1559,37 +2090,35 @@ class HatchCard extends i {
         return base + this._countAlwaysVisibleControlRows();
     }
 
-    getLayoutOptions() {
+    // Sections grid size, in 12-column units.
+    getGridOptions() {
         const isVertical = this._config?.layout === 'vertical';
         // With the expand button the controls are hidden until the user expands
-        // the card, so its height changes at runtime. Report an auto row count
-        // (matching `grid_options: rows: auto`) so the Sections grid measures the
-        // actual collapsed height and re-measures on expand instead of pinning a
-        // fixed cell that the expanded panel overflows onto the tiles below.
+        // the card, so its height changes at runtime. Auto rows let the Sections
+        // grid measure the collapsed height and re-measure on expand, instead of
+        // pinning a fixed cell that the expanded panel overflows. Full width by
+        // default; a user-set `grid_options` still wins.
         if (this._config?.show_expand_button) {
-            // Default the expandable card to full section width. HA overrides
-            // this with any user-set `grid_options`, so an explicit columns value
-            // still wins; this only changes the default when the grid is unset.
             return {
-                grid_rows: 'auto',
-                grid_columns: 4,
-                grid_min_columns: 2,
+                rows: 'auto',
+                columns: 12,
+                min_columns: 6,
             };
         }
         const extra = this._countAlwaysVisibleControlRows();
         if (isVertical) {
             return {
-                grid_rows: 3 + extra,
-                grid_min_rows: 3,
-                grid_columns: 2,
-                grid_min_columns: 2,
+                rows: 3 + extra,
+                min_rows: 3,
+                columns: 6,
+                min_columns: 6,
             };
         }
         return {
-            grid_rows: 1 + extra,
-            grid_min_rows: 1,
-            grid_columns: 4,
-            grid_min_columns: 2,
+            rows: 1 + extra,
+            min_rows: 1,
+            columns: 12,
+            min_columns: 6,
         };
     }
 
@@ -1824,10 +2353,12 @@ class HatchCard extends i {
                 z-index: 1;
                 overflow: visible;
             }
+            /* Header (56px) + this margin and the 1px border put each 56px
+               control row on a Sections grid row (56px rows, 8px gaps). */
             .expanded-controls.always-visible {
                 animation: none;
-                margin-top: 3px;
-                margin-bottom: 4px;
+                margin-top: 7px;
+                margin-bottom: 0;
                 padding-top: 0;
                 padding-bottom: 0;
             }
@@ -2006,6 +2537,14 @@ class HatchCard extends i {
                 background-color: var(--control-color);
                 color: var(--_on-color-text);
             }
+            .action-button:disabled {
+                opacity: 0.4;
+                cursor: default;
+                background-color: color-mix(in srgb, var(--_control-neutral) var(--_control-bg-amount), transparent);
+            }
+            .action-button ha-icon {
+                --mdc-icon-size: 20px;
+            }
             .action-button.icon-button {
                 flex: 0 0 var(--_control-height);
                 width: var(--_control-height);
@@ -2069,12 +2608,23 @@ class HatchCard extends i {
             :host { --hatch-white-light-color: rgb(255, 206, 84); }
             @media (prefers-color-scheme: dark) { :host { --hatch-white-light-color: rgb(255, 206, 84); } }
             @media (prefers-color-scheme: light) { :host { --hatch-white-light-color: rgb(255, 152, 0); } }
+            /* Each line of scene buttons is one Sections grid row (56px), with
+               the grid's 8px gap between lines, like the other control rows. */
             .scene-buttons {
                 display: grid;
                 grid-template-columns: repeat(var(--scenes-per-row, 4), 1fr);
-                gap: 8px;
+                grid-auto-rows: 56px;
+                align-items: center;
+                column-gap: var(--_control-gap);
+                row-gap: 8px;
                 width: 100%;
                 box-sizing: border-box;
+            }
+            .control-row.scenes {
+                align-items: flex-start;
+            }
+            .control-row.scenes > ha-icon {
+                margin-top: 16px;
             }
             .toggle-control {
                 justify-content: space-between;
@@ -2196,7 +2746,7 @@ class HatchCardEditor extends i {
         // ha-input / ha-entity-picker / ha-icon-picker) may not be defined
         // when this editor mounts, leaving un-upgraded empty elements. Force
         // HA to load them, and re-render once whichever text input is defined.
-        const tags = ["ha-entity-picker", "ha-select", "ha-textfield", "ha-input", "ha-icon-picker", "ha-form", "mwc-list-item"];
+        const tags = ["ha-entity-picker", "ha-textfield", "ha-input", "ha-icon-picker", "ha-form"];
         tags.forEach((t) => { customElements.whenDefined(t).then(() => this.requestUpdate()).catch(() => {}); });
         this._ensureHACommonsLoaded();
         this.requestUpdate();
@@ -2230,9 +2780,24 @@ class HatchCardEditor extends i {
         const handler = change || ((e) => this._valueChanged(e));
         const v = value ?? '';
         if (customElements.get("ha-input")) {
-            return b`<ha-input id="${id}" label="${label}" .value="${v}" type="${type}" min="${min}" max="${max}" step="${step}" helper="${helper}" placeholder="${placeholder}" @input="${handler}" @change="${handler}"></ha-input>`;
+            return b`<ha-input id="${id}" label="${label}" .value="${v}" type="${type}" min="${min}" max="${max}" step="${step}" hint="${helper}" placeholder="${placeholder}" @input="${handler}" @change="${handler}"></ha-input>`;
         }
         return b`<ha-textfield id="${id}" label="${label}" .value="${v}" type="${type}" min="${min}" max="${max}" step="${step}" helper="${helper}" placeholder="${placeholder}" @input="${handler}" @change="${handler}"></ha-textfield>`;
+    }
+
+    // ha-form renders HA's own selectors, so it keeps working as HA replaces
+    // its components (mwc-* in 2026.12).
+    _form(schema, data = this._config) {
+        return b`
+            <ha-form
+                .hass=${this.hass}
+                .data=${data}
+                .schema=${schema}
+                .computeLabel=${(field) => field.label ?? field.name}
+                .computeHelper=${(field) => field.helper}
+                @value-changed=${this._formChanged(schema)}
+            ></ha-form>
+        `;
     }
 
     _renderSearchInput() {
@@ -2289,89 +2854,120 @@ class HatchCardEditor extends i {
 
     _valueChanged(e) {
         if (!this._config || !this.hass) return;
+        const target = e.target;
+        const key = target.id || target.configValue || target.getAttribute('key');
+        if (!key) return;
+        let value;
 
-        let newConfig = { ...this._config };
-
-        if (e.detail && e.detail.value !== undefined && typeof e.detail.value === 'object' && e.detail.value !== null) {
-            newConfig = { ...this._config, ...e.detail.value };
+        if (target.tagName === 'HA-SWITCH') {
+            value = target.checked;
+        } else if (key === 'volume_presets') {
+            value = target.value.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v) && v >= 0 && v <= 1);
+            if (value.length === 0) value = null;
+        } else if (key === 'timer_presets') {
+            value = target.value.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v) && v > 0);
+            if (value.length === 0) value = DEFAULT_TIMER_PRESETS;
+        } else if (key === 'scenes_per_row') {
+            const numValue = parseInt(target.value);
+            value = (!isNaN(numValue) && numValue >= 1 && numValue <= 8) ? numValue : 4;
+        } else if (key === 'controls_order') {
+            value = target.value.split(',').map(v => v.trim()).filter(v => v);
+            if (value.length === 0) value = undefined;
         } else {
-            const target = e.target;
-            let key = target.id || target.configValue || target.getAttribute('key');
-            let value;
-
-            if (target.tagName === 'HA-SWITCH') {
-                value = target.checked;
-            } else if (target.tagName === 'HA-SELECT' || target.tagName === 'HA-ENTITY-PICKER') {
-                value = e.detail?.value ?? target.value;
-            } else if (target.tagName === 'HA-ICON-PICKER') {
-                value = e.detail?.value || '';
-            } else if (key === 'volume_presets') {
-                value = target.value.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v) && v >= 0 && v <= 1);
-                if (value.length === 0) value = null;
-            } else if (key === 'timer_presets') {
-                value = target.value.split(',').map(v => parseInt(v.trim())).filter(v => !isNaN(v) && v > 0);
-                if (value.length === 0) value = [15, 30, 60, 120];
-            } else if (key === 'scenes_per_row') {
-                const numValue = parseInt(target.value);
-                value = (!isNaN(numValue) && numValue >= 1 && numValue <= 8) ? numValue : 4;
-            } else if (key === 'controls_order') {
-                value = target.value.split(',').map(v => v.trim()).filter(v => v);
-                if (value.length === 0) value = undefined;
-            } else {
-                value = target.value;
-            }
-            
-            const defaults = {
-                background_mode: 'full',
-                layout: 'horizontal',
-                show_volume_buttons: true,
-                show_volume_slider: false,
-                show_sound_control: false,
-                show_brightness_control: false,
-                show_timer: false,
-                show_scenes: false,
-                show_expand_button: false,
-                show_brightness_when_off: false,
-                haptic: true,
-                volume_click_control: true,
-                animation_duration: 250,
-                volume_step: 0.01,
-                secondary_info: 'Volume {volume}%',
-                timer_presets: [15, 30, 60, 120],
-                scenes_per_row: 4,
-                show_toddler_lock: false,
-                show_clock_brightness: false,
-                show_time: false,
-                show_battery_indicator: false,
-                show_battery_percentage: true,
-                controls_order: [
-                    'brightness', 'clock_brightness', 'volume_slider', 'volume_presets', 'sound', 'scenes', 'timer', 'time', 'toddler_lock'
-                ],
-            };
-
-            const booleanFieldsWithTrueDefaults = [
-                'show_volume_buttons',
-                'haptic',
-                'volume_click_control',
-                'show_battery_percentage'
-            ];
-            
-            if (booleanFieldsWithTrueDefaults.includes(key)) {
-                if (value === true) delete newConfig[key];
-                else newConfig[key] = value;
-            } else if ((defaults[key] !== undefined && JSON.stringify(value) === JSON.stringify(defaults[key])) || value === null || value === '' || value === undefined) {
-                delete newConfig[key];
-            } else {
-                newConfig[key] = value;
-            }
+            value = target.value;
         }
 
-        const event = new CustomEvent("config-changed", {
+        const newConfig = { ...this._config };
+        this._applyConfigValue(newConfig, key, value);
+        this._fireConfigChanged(newConfig);
+    }
+
+    // ha-form sends its whole data object; only the fields in its schema change.
+    _formChanged(schema) {
+        return (e) => {
+            if (!this._config || !this.hass) return;
+            const data = e.detail?.value || {};
+            const newConfig = { ...this._config };
+            for (const field of schema) {
+                if (!field.name) continue;
+                this._applyConfigValue(newConfig, field.name, data[field.name]);
+            }
+            this._fireConfigChanged(newConfig);
+        };
+    }
+
+    // Defaults are left out of the YAML so saved configs stay minimal.
+    _configDefaults(config) {
+        return {
+            background_mode: 'full',
+            layout: 'horizontal',
+            show_volume_buttons: true,
+            show_volume_slider: false,
+            show_sound_control: false,
+            show_brightness_control: false,
+            show_timer: false,
+            show_scenes: false,
+            show_expand_button: false,
+            show_brightness_when_off: false,
+            haptic: true,
+            volume_click_control: true,
+            animation_duration: 250,
+            volume_step: 0.01,
+            secondary_info: 'Volume {volume}%',
+            timer_source: 'auto',
+            timer_presets: DEFAULT_TIMER_PRESETS,
+            timer_step: DEFAULT_TIMER_STEP,
+            timer_end_actions: defaultTimerEndActions(!!config.light_entity),
+            scenes_per_row: 4,
+            show_toddler_lock: false,
+            show_clock_brightness: false,
+            show_time: false,
+            show_battery_indicator: false,
+            show_battery_percentage: true,
+            controls_order: [
+                'brightness', 'clock_brightness', 'volume_slider', 'volume_presets', 'sound', 'scenes', 'timer', 'time', 'toddler_lock'
+            ],
+        };
+    }
+
+    _applyConfigValue(newConfig, key, value) {
+        const booleanFieldsWithTrueDefaults = [
+            'show_volume_buttons',
+            'haptic',
+            'volume_click_control',
+            'show_battery_percentage'
+        ];
+        if (booleanFieldsWithTrueDefaults.includes(key)) {
+            if (value === true || value === undefined) delete newConfig[key];
+            else newConfig[key] = value;
+            return;
+        }
+        const defaults = this._configDefaults(newConfig);
+        let same = defaults[key] !== undefined && JSON.stringify(value) === JSON.stringify(defaults[key]);
+        if (key === 'timer_end_actions' && Array.isArray(value)) {
+            same = JSON.stringify([...value].sort()) === JSON.stringify([...defaults.timer_end_actions].sort());
+        }
+        if (same || value === null || value === '' || value === undefined) {
+            delete newConfig[key];
+        } else {
+            newConfig[key] = value;
+        }
+    }
+
+    // Old timer options do nothing since v2.0.0; they are dropped on the next save.
+    _legacyOptions(config) {
+        const keys = Object.keys(config || {}).filter(isLegacyOption);
+        if (typeof config?.timer_entity === 'string' && config.timer_entity.startsWith('input_text.')) keys.push('timer_entity');
+        return keys;
+    }
+
+    _fireConfigChanged(newConfig) {
+        for (const key of this._legacyOptions(newConfig)) delete newConfig[key];
+        this.dispatchEvent(new CustomEvent("config-changed", {
             detail: { config: newConfig },
             bubbles: true,
             composed: true,
-        });
-        this.dispatchEvent(event);
+        }));
     }
 
     _addScene() {
@@ -2379,7 +2975,7 @@ class HatchCardEditor extends i {
         if (!newConfig.scenes) newConfig.scenes = [];
         newConfig.scenes = [...newConfig.scenes, { name: `Scene ${newConfig.scenes.length + 1}` }];
         this._editingSceneIndex = newConfig.scenes.length - 1;
-        this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: newConfig }, bubbles: true, composed: true }));
+        this._fireConfigChanged(newConfig);
     }
 
     _editScene(index) { 
@@ -2390,27 +2986,29 @@ class HatchCardEditor extends i {
         const newConfig = { ...this._config };
         newConfig.scenes = newConfig.scenes.filter((_, i) => i !== index);
         if (this._editingSceneIndex === index) this._editingSceneIndex = null;
-        this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: newConfig }, bubbles: true, composed: true }));
+        this._fireConfigChanged(newConfig);
     }
 
     _updateScene(e, index, field) {
-        const newConfig = { ...this._config };
-        const newScenes = structuredClone(this._config.scenes || []);
-        const sceneToUpdate = newScenes[index];
-
-        let value;
         const target = e.target;
-
+        let value;
         if (target.tagName === 'HA-SWITCH') value = target.checked;
-        else if (target.tagName === 'HA-SELECT') value = e.detail?.value ?? target.value;
-        else if (target.tagName === 'HA-ICON-PICKER') value = e.detail?.value || '';
+        else if (target.tagName === 'HA-ICON-PICKER' || target.tagName === 'HA-ENTITY-PICKER') value = e.detail?.value || '';
         else value = target.value;
-        
+
         if (field === 'color') value = parseColorInput(value);
         else if (field === 'brightness' || field === 'volume' || field === 'transition') {
             const numValue = parseInt(value);
-            value = (target.value.trim() === '' || isNaN(numValue)) ? null : (numValue >= 0 ? numValue : null);
+            value = (String(value ?? '').trim() === '' || isNaN(numValue)) ? null : (numValue >= 0 ? numValue : null);
         }
+        this._setSceneValue(index, field, value);
+    }
+
+    _setSceneValue(index, field, value) {
+        const newConfig = { ...this._config };
+        const newScenes = structuredClone(this._config.scenes || []);
+        const sceneToUpdate = newScenes[index];
+        if (!sceneToUpdate) return;
 
         const isMeaningful = value !== null && value !== undefined && value !== '';
         if (isMeaningful) sceneToUpdate[field] = value;
@@ -2422,7 +3020,7 @@ class HatchCardEditor extends i {
         }
 
         newConfig.scenes = newScenes;
-        this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: newConfig }, bubbles: true, composed: true }));
+        this._fireConfigChanged(newConfig);
     }
 
     render() {
@@ -2497,12 +3095,82 @@ class HatchCardEditor extends i {
             );
         }
 
-        const timerSchema = [
+        const layoutSchema = [
             {
+                name: "layout",
+                required: true,
+                label: "Layout",
+                selector: { select: { mode: "dropdown", options: [
+                    { value: "horizontal", label: "Horizontal" },
+                    { value: "vertical", label: "Vertical" },
+                ] } },
+            },
+            ...(hasLight ? [{
+                name: "background_mode",
+                required: true,
+                label: "Background Mode",
+                selector: { select: { mode: "dropdown", options: [
+                    { value: "none", label: "None" },
+                    { value: "full", label: "Full Color" },
+                    { value: "volume", label: "Volume Fill" },
+                ] } },
+            }] : []),
+        ];
+
+        const timerIntegration = findTimerIntegration(this.hass);
+        const timerSource = this._config.timer_source || 'auto';
+        const helperProblem = timerEntityProblem(this._config.timer_entity, this.hass);
+        const validHelper = !!this._config.timer_entity && !helperProblem;
+        const usesHelper = timerSource === 'entity' || (timerSource === 'auto' && validHelper);
+        const showEndActions = !usesHelper && (!!timerIntegration || timerSource === 'integration');
+        const endActions = normalizeTimerEndActions(this._config.timer_end_actions, hasLight);
+        const endLightColor = Array.isArray(this._config.timer_end_light_color)
+            ? this._config.timer_end_light_color
+            : (typeof this._config.timer_end_light_color === 'string' ? parseColorInput(this._config.timer_end_light_color) : undefined);
+        const legacyOptions = this._legacyOptions(this._config);
+
+        const timerSourceSchema = [
+            {
+                name: "timer_source",
+                required: true,
+                label: "Timer source",
+                helper: "Auto uses the timer helper if you pick one, otherwise the Simple Timer Card integration.",
+                selector: { select: { mode: "dropdown", options: [
+                    { value: "auto", label: "Auto" },
+                    { value: "integration", label: "Simple Timer Card integration" },
+                    { value: "entity", label: "Timer helper" },
+                ] } },
+            },
+            ...(timerSource !== 'integration' ? [{
                 name: "timer_entity",
-                label: "Timer Entity",
-                selector: { entity: { domain: "timer" } }
-            }
+                label: "Timer helper (Optional)",
+                selector: { entity: { domain: "timer" } },
+            }] : []),
+        ];
+
+        const timerEndSchema = [
+            {
+                name: "timer_end_actions",
+                label: "When the timer ends",
+                selector: { select: { multiple: true, mode: "list", options: [
+                    ...(hasLight ? [{ value: "turn_off_light", label: "Turn off the light" }] : []),
+                    { value: "stop_sound", label: "Stop the sound" },
+                    ...(hasLight ? [{ value: "set_light_color", label: "Set the light color" }] : []),
+                    { value: "set_volume", label: "Set the volume" },
+                ] } },
+            },
+            ...(hasLight && endActions.includes('set_light_color') ? [
+                { name: "timer_end_light_color", label: "Light color", selector: { color_rgb: {} } },
+                { name: "timer_end_brightness", label: "Light brightness (Optional)", selector: { number: { min: 1, max: 100, mode: "slider", unit_of_measurement: "%" } } },
+            ] : []),
+            ...(endActions.includes('set_volume') ? [
+                { name: "timer_end_volume", label: "Volume", selector: { number: { min: 0, max: 100, mode: "slider", unit_of_measurement: "%" } } },
+            ] : []),
+            {
+                name: "timer_step",
+                label: "Minutes for the + and − buttons",
+                selector: { number: { min: 1, max: 120, mode: "box" } },
+            },
         ];
 
         const panel = (key, title, icon, content) => {
@@ -2525,28 +3193,16 @@ class HatchCardEditor extends i {
 
         const basicContent = b`
             <div class="form-block" data-search-text="name media player entity light entity default icon user photo url">
-                <ha-form
-                    .hass=${this.hass}
-                    .data=${this._config}
-                    .schema=${basicSchema}
-                    @value-changed=${this._valueChanged}
-                ></ha-form>
+                ${this._form(basicSchema)}
             </div>
         `;
 
         const layoutContent = b`
-            <ha-select key="layout" label="Layout" .value="${this._config?.layout || 'horizontal'}" .options=${[{value:'horizontal',label:'Horizontal'},{value:'vertical',label:'Vertical'}]} @selected="${this._valueChanged}" @change="${this._valueChanged}" @closed="${(e) => e.stopPropagation()}">
-                <mwc-list-item value="horizontal">Horizontal</mwc-list-item>
-                <mwc-list-item value="vertical">Vertical</mwc-list-item>
-            </ha-select>
-            ${hasLight ? b`
-                <ha-select key="background_mode" label="Background Mode" .value="${this._config?.background_mode || 'full'}" .options=${[{value:'none',label:'None'},{value:'full',label:'Full Color'},{value:'volume',label:'Volume Fill'}]} @selected="${this._valueChanged}" @change="${this._valueChanged}" @closed="${(e) => e.stopPropagation()}">
-                    <mwc-list-item value="none">None</mwc-list-item>
-                    <mwc-list-item value="full">Full Color</mwc-list-item>
-                    <mwc-list-item value="volume">Volume Fill</mwc-list-item>
-                </ha-select>
-            ` : ''}
-            ${this._tf({ id: 'secondary_info', label: 'Secondary Info (Optional)', value: this._config?.secondary_info !== undefined ? this._config.secondary_info : 'Volume {volume}%', helper: 'Use {volume}, {sound}, {brightness} as placeholders' })}
+            ${this._form(layoutSchema, {
+                layout: this._config.layout || 'horizontal',
+                ...(hasLight ? { background_mode: this._config.background_mode || 'full' } : {}),
+            })}
+            ${this._tf({ id: 'secondary_info', label: 'Secondary Info (Optional)', value: this._config?.secondary_info !== undefined ? this._config.secondary_info : 'Volume {volume}%', helper: 'Placeholders: {volume}, {sound}, {favorite}, {brightness}' })}
             ${this._tf({ id: 'controls_order', label: 'Expanded Controls Order (Optional)', value: (this._config?.controls_order || ['brightness', 'clock_brightness', 'volume_slider', 'volume_presets', 'sound', 'scenes', 'timer', 'time', 'toddler_lock']).join(', '), helper: 'Comma-separated list of control keys.' })}
         `;
 
@@ -2580,12 +3236,7 @@ class HatchCardEditor extends i {
             ` : ''}
             ${deviceControlsSchema.length > 0 ? b`
                 <div class="form-block" data-search-text="toddler lock entity clock brightness entity time entity input_datetime time label battery level charging status">
-                    <ha-form
-                        .hass=${this.hass}
-                        .data=${this._config}
-                        .schema=${deviceControlsSchema}
-                        @value-changed=${this._valueChanged}
-                    ></ha-form>
+                    ${this._form(deviceControlsSchema)}
                 </div>
             ` : ''}
         `;
@@ -2601,17 +3252,42 @@ class HatchCardEditor extends i {
         `;
 
         const timerContent = b`
-            ${timerSchema.length > 0 ? b`
-                <div class="form-block" data-search-text="timer entity">
-                    <ha-form
-                        .hass=${this.hass}
-                        .data=${this._config}
-                        .schema=${timerSchema}
-                        @value-changed=${this._valueChanged}
-                    ></ha-form>
+            ${!timerIntegration ? b`
+                <div class="note" data-search-text="timer simple timer card integration">
+                    ${timerSource === 'integration' ? b`<b>The Simple Timer Card integration is not installed.</b> ` : ''}
+                    Install the <a href="${STC_URL}" target="_blank" rel="noopener noreferrer">Simple Timer Card integration</a>
+                    to turn off the light or stop the sound when the timer ends, without an automation.
                 </div>
             ` : ''}
-            ${this._tf({ id: 'timer_presets', label: 'Timer Presets (minutes)', value: this._config.timer_presets ? this._config.timer_presets.join(', ') : '15, 30, 60, 120', helper: 'Comma-separated values in minutes' })}
+            ${helperProblem ? b`<div class="note warning" data-search-text="timer entity">${helperProblem}</div>` : ''}
+            ${legacyOptions.length ? b`
+                <div class="note warning" data-search-text="timer old options">
+                    These old options do nothing and are removed when you save: ${legacyOptions.join(', ')}.
+                </div>
+            ` : ''}
+            <div class="form-block" data-search-text="timer source integration timer helper entity">
+                ${this._form(timerSourceSchema, { timer_source: timerSource, timer_entity: this._config.timer_entity })}
+            </div>
+            ${this._tf({ id: 'timer_presets', label: 'Timer Presets (minutes)', value: (this._config.timer_presets || DEFAULT_TIMER_PRESETS).join(', '), helper: 'Comma-separated values in minutes' })}
+            ${usesHelper ? b`
+                <div class="note" data-search-text="timer helper automation">
+                    With a timer helper, the card starts and cancels the timer. To do something when it ends, use an automation on <code>timer.finished</code>.
+                </div>
+            ` : ''}
+            ${showEndActions ? b`
+                <div class="form-block" data-search-text="timer end actions turn off light stop sound color volume step">
+                    ${this._form(timerEndSchema, {
+                        timer_end_actions: endActions,
+                        timer_end_light_color: endLightColor || undefined,
+                        timer_end_brightness: this._config.timer_end_brightness,
+                        timer_end_volume: this._config.timer_end_volume,
+                        timer_step: this._config.timer_step ?? DEFAULT_TIMER_STEP,
+                    })}
+                </div>
+                ${hasLight && endActions.includes('set_light_color') && endActions.includes('turn_off_light') ? b`
+                    <div class="note" data-search-text="timer light color">The light turns to the color; it isn't turned off.</div>
+                ` : ''}
+            ` : ''}
         `;
 
         const scenesContent = b`
@@ -2648,10 +3324,13 @@ class HatchCardEditor extends i {
                                             ${this._tf({ label: 'Brightness (%)', type: 'number', min: '1', max: '100', value: scene.brightness ?? '', change: (e) => this._updateScene(e, index, 'brightness') })}
                                         ` : ''}
                                         ${baseSoundModes.length > 0 ? b`
-                                            <ha-select label="Sound Mode" .value="${scene.sound_mode || ''}" .options=${[{value:'',label:''}, ...sceneSoundModes.map(m => ({value:m,label:m}))]} @selected="${(e) => this._updateScene(e, index, 'sound_mode')}" @change="${(e) => this._updateScene(e, index, 'sound_mode')}" @closed="${(e) => e.stopPropagation()}">
-                                                <mwc-list-item value=""></mwc-list-item>
-                                                ${sceneSoundModes.map(mode => b`<mwc-list-item .value="${mode}">${mode}</mwc-list-item>`)}
-                                            </ha-select>
+                                            <ha-form
+                                                .hass=${this.hass}
+                                                .data=${{ sound_mode: scene.sound_mode || '' }}
+                                                .schema=${[{ name: 'sound_mode', label: 'Sound', selector: { select: { mode: 'dropdown', options: sceneSoundModes.map((m) => ({ value: m, label: soundGroup(m) ? `${soundGroup(m).label}: ${formatSoundName(m)}` : formatSoundName(m) })) } } }]}
+                                                .computeLabel=${(field) => field.label}
+                                                @value-changed=${(e) => this._setSceneValue(index, 'sound_mode', e.detail?.value?.sound_mode || null)}
+                                            ></ha-form>
                                         ` : ''}
                                         ${this._tf({ label: 'Volume (%)', type: 'number', min: '0', max: '100', value: scene.volume ?? '', change: (e) => this._updateScene(e, index, 'volume') })}
                                     </div>
@@ -2675,7 +3354,7 @@ class HatchCardEditor extends i {
                 ${panel('controls', 'Control Visibility', 'mdi:toggle-switch-outline', controlsContent)}
                 ${panel('device_controls', 'Device-Specific Controls', 'mdi:devices', deviceControlsContent)}
                 ${panel('advanced', 'Advanced Options', 'mdi:cog-outline', advancedContent)}
-                ${panel('timer', 'Timer Options', 'mdi:timer-outline', timerContent)}
+                ${panel('timer', 'Timer', 'mdi:timer-outline', timerContent)}
                 ${panel('scenes', 'Scene Control', 'mdi:palette', scenesContent)}
             </div>
         `;
@@ -2724,7 +3403,9 @@ class HatchCardEditor extends i {
             .done-button { border-style: solid; background: var(--primary-color); color: white; }
             .add-scene-button:hover { border-color: var(--primary-color); background: rgba(var(--rgb-primary-color), 0.1); }
             .done-button:hover { opacity: 0.9; }
-            ha-select { --mdc-menu-max-width: 100%; }
+            .note { font-size: 13px; line-height: 1.4; color: var(--primary-text-color); padding: 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--info-color, #039be5) 12%, transparent); }
+            .note.warning { background: color-mix(in srgb, var(--warning-color, #ffa600) 15%, transparent); }
+            .note a { color: var(--primary-color); }
         `;
     }
 }

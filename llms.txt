@@ -1,0 +1,82 @@
+# Hatch Card
+
+> A Home Assistant dashboard card (`custom:hatch-card`) for Hatch Rest sound machines and other media players: light and sound in one card, with volume, sound, scenes, a sleep timer, a time selector, toddler lock, clock brightness and battery. With the optional Simple Timer Card integration, the sleep timer lives in Home Assistant and turns off the light and stops the sound when it ends. Installed through Marketplace (fka HACS); needs Home Assistant 2024.11 or later.
+
+This file is for AI assistants that write card YAML for users. Use only the options listed here or in the README. Do not invent option names or values.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/eyalgal/hatch-card/main/README.md): every option, with examples
+- [Releases](https://github.com/eyalgal/hatch-card/releases): what changed in each version
+- [Simple Timer Card integration](https://raw.githubusercontent.com/eyalgal/simple-timer-card-integration/main/llms.txt): the timer backend, its actions and events
+
+## Minimal configs
+
+```yaml
+type: custom:hatch-card
+media_player_entity: media_player.rest_plus
+light_entity: light.rest_plus
+```
+
+```yaml
+# Sleep timer through the Simple Timer Card integration (recommended).
+# When it ends: the light turns off and the sound stops (the default).
+type: custom:hatch-card
+media_player_entity: media_player.rest_plus
+light_entity: light.rest_plus
+show_expand_button: true
+show_timer: true
+timer_presets: [15, 30, 60, 120]
+```
+
+```yaml
+# OK-to-wake: when the timer ends, the sound stops and the light turns green.
+type: custom:hatch-card
+media_player_entity: media_player.rest_plus
+light_entity: light.rest_plus
+show_timer: true
+timer_presets: [60, 90, 120]
+timer_end_actions: [stop_sound, set_light_color]
+timer_end_light_color: [92, 210, 157]
+timer_end_brightness: 40
+```
+
+## Card options (summary)
+
+Entities:
+- `media_player_entity` (required), `light_entity` (optional; without it the card is sound-only).
+- `name`, `icon`, `user_photo`.
+
+Layout and text:
+- `layout`: `horizontal` (default) or `vertical`.
+- `background_mode`: `full` (default), `volume`, `none`.
+- `secondary_info` (`Volume {volume}%`): placeholders `{volume}`, `{sound}` (readable sound name, or the playing favorite's name), `{favorite}` (`current_favorite_name`), `{brightness}`. `''` hides it.
+- `controls_order`: any of `brightness`, `clock_brightness`, `volume_slider`, `volume_presets`, `sound`, `scenes`, `timer`, `time`, `toddler_lock`.
+- `show_expand_button` (false): hide the controls behind a button.
+
+Controls (all false unless noted):
+- `show_volume_buttons` (true), `show_volume_slider`, `volume_presets` (list of 0–1), `volume_step` (0.01), `volume_click_control` (true).
+- `show_sound_control`, `show_brightness_control`, `show_brightness_when_off`.
+- `show_scenes`, `scenes`, `scenes_per_row` (4). A scene has `name`, `icon`, and either `entity_id` (a `scene.*` or `script.*`) or manual `color`, `brightness`, `sound_mode`, `volume`, `turn_off_light`, `turn_off_media`, `transition`.
+- `show_time` with `time_entity` (an `input_datetime` with time only) and `time_name`.
+- `show_toddler_lock` with `toddler_lock_entity`; `show_clock_brightness` with `clock_brightness_entity`; `show_battery_indicator` with `battery_level_entity`, `charging_status_entity`, `show_battery_percentage` (true).
+- `tap_action` (toggle), `hold_action` (more-info), `double_tap_action` (none); `haptic` (true); `animation_duration` (250).
+
+Timer:
+- `show_timer` (false): the timer row.
+- `timer_source`: `auto` (default), `integration`, `entity`. `auto` uses `timer_entity` when it is a valid `timer.*` helper, otherwise the Simple Timer Card integration.
+- `timer_entity`: a `timer.*` helper. Not needed with the integration.
+- `timer_presets` ([15, 30, 60, 120], minutes); `timer_step` (5, minutes for the − and + buttons).
+- Integration only: `timer_end_actions`, a list of `turn_off_light`, `stop_sound`, `set_light_color`, `set_volume` (default `[turn_off_light, stop_sound]`; `[]` for none; `turn_off_both` is short for the first two). `timer_end_light_color` (`[r, g, b]`, `'r,g,b'` or a color name) and optional `timer_end_brightness` (1–100) for `set_light_color`; `timer_end_volume` (0–100) for `set_volume`.
+
+Theming: CSS variables `--hatch-control-height`, `--hatch-control-border-radius`, `--hatch-control-background`, `--hatch-focus-color`, `--hatch-switch-on-color` (theme or card-mod on `ha-card`).
+
+## Common mistakes
+
+- Removed options: `sync_hatch_timer`, `timer_action_turn_off_light`, `timer_action_light_color`, and `timer_entity: input_text.*`. Do not write them. Use `timer_end_actions` with the integration.
+- `timer_end_actions` needs the Simple Timer Card integration (`simple-timer-card-integration`, domain `simple_timer_card`). With a `timer.*` helper, the card only starts and cancels the timer; act on it with an automation on `timer.finished`.
+- If both a valid `timer_entity` and the integration exist, `auto` uses the helper. Remove `timer_entity` or set `timer_source: integration` to use the integration.
+- `sound_mode` values in scenes are the media player's own names (`BrownNoise`, `TimeForBed.CalmingMelody`), not the readable names the card shows.
+- Hatch media players support `media_stop`, not `turn_off` or `media_pause`.
+- The integration's timers carry `metadata.source: hatch-card` and `metadata.media_player`. Automations can use them with the `simple_timer_card_timer` event.
+- Call HACS "Marketplace (fka HACS)".

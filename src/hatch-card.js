@@ -3057,6 +3057,7 @@ class HatchCardEditor extends LitElement {
         const layoutSchema = [
             {
                 name: "layout",
+                required: true,
                 label: "Layout",
                 selector: { select: { mode: "dropdown", options: [
                     { value: "horizontal", label: "Horizontal" },
@@ -3065,6 +3066,7 @@ class HatchCardEditor extends LitElement {
             },
             ...(hasLight ? [{
                 name: "background_mode",
+                required: true,
                 label: "Background Mode",
                 selector: { select: { mode: "dropdown", options: [
                     { value: "none", label: "None" },
@@ -3089,6 +3091,7 @@ class HatchCardEditor extends LitElement {
         const timerSourceSchema = [
             {
                 name: "timer_source",
+                required: true,
                 label: "Timer source",
                 helper: "Auto uses the timer helper if you pick one, otherwise the Simple Timer Card integration.",
                 selector: { select: { mode: "dropdown", options: [

@@ -1,7 +1,7 @@
 {
   "name": "hatch-card",
   "version": "2.0.0",
-  "description": "A custom Home Assistant card to control a Hatch Rest device",
+  "description": "Sound, light and a sleep timer for any speaker or sound machine. Built for and tested on the Hatch Rest.",
   "type": "module",
   "main": "hatch-card.js",
   "scripts": {

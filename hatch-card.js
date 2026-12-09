@@ -3481,7 +3481,7 @@ setTimeout(() => {
         type: "hatch-card",
         name: "Hatch Card",
         preview: true,
-        description: "A custom card to control a Hatch Rest device.",
+        description: "Sound, light and a sleep timer for any speaker or sound machine. Built for and tested on the Hatch Rest.",
         editor: "hatch-card-editor",
         getEntitySuggestion: (hass, entityId) => {
             if (typeof entityId !== "string") return null;

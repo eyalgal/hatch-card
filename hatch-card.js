@@ -2065,7 +2065,10 @@ class HatchCard extends i {
                     enabled = !!c.show_sound_control && Array.isArray(soundModes) && soundModes.length > 0;
                     break;
                 case 'scenes':
-                    enabled = !!c.show_scenes && Array.isArray(c.scenes) && c.scenes.length > 0;
+                    if (!!c.show_scenes && Array.isArray(c.scenes) && c.scenes.length > 0) {
+                        const perRow = Math.max(1, parseInt(c.scenes_per_row, 10) || 4);
+                        rows += Math.ceil(c.scenes.length / perRow);
+                    }
                     break;
                 case 'timer':
                     enabled = !!c.show_timer && !!this._timerMode();
@@ -2350,10 +2353,12 @@ class HatchCard extends i {
                 z-index: 1;
                 overflow: visible;
             }
+            /* Header (56px) + this margin and the 1px border put each 56px
+               control row on a Sections grid row (56px rows, 8px gaps). */
             .expanded-controls.always-visible {
                 animation: none;
-                margin-top: 3px;
-                margin-bottom: 4px;
+                margin-top: 7px;
+                margin-bottom: 0;
                 padding-top: 0;
                 padding-bottom: 0;
             }
@@ -2603,12 +2608,23 @@ class HatchCard extends i {
             :host { --hatch-white-light-color: rgb(255, 206, 84); }
             @media (prefers-color-scheme: dark) { :host { --hatch-white-light-color: rgb(255, 206, 84); } }
             @media (prefers-color-scheme: light) { :host { --hatch-white-light-color: rgb(255, 152, 0); } }
+            /* Each line of scene buttons is one Sections grid row (56px), with
+               the grid's 8px gap between lines, like the other control rows. */
             .scene-buttons {
                 display: grid;
                 grid-template-columns: repeat(var(--scenes-per-row, 4), 1fr);
-                gap: 8px;
+                grid-auto-rows: 56px;
+                align-items: center;
+                column-gap: var(--_control-gap);
+                row-gap: 8px;
                 width: 100%;
                 box-sizing: border-box;
+            }
+            .control-row.scenes {
+                align-items: flex-start;
+            }
+            .control-row.scenes > ha-icon {
+                margin-top: 16px;
             }
             .toggle-control {
                 justify-content: space-between;

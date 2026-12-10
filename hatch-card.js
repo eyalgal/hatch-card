@@ -2237,9 +2237,11 @@ class HatchCard extends i$1 {
         }
         const extra = this._countAlwaysVisibleControlRows();
         if (isVertical) {
+            // On its own a vertical card is three rows; with controls below,
+            // its header shrinks to two rows and each control adds one.
             return {
-                rows: 3 + extra,
-                min_rows: 3,
+                rows: extra ? 2 + extra : 3,
+                min_rows: extra ? 2 : 3,
                 columns: 6,
                 min_columns: 6,
             };
@@ -2492,12 +2494,8 @@ class HatchCard extends i$1 {
                 padding-top: 0;
                 padding-bottom: 0;
             }
-            /* A vertical header fills three Sections grid rows (184px), so its
-               always-visible controls start on the fourth row, like horizontal
-               ones start on the second. */
-            .vertical-layout:has(.expanded-controls.always-visible) .content-wrapper.vertical {
-                min-height: 184px;
-            }
+            /* The vertical header (120px) fills two Sections grid rows, so its
+               always-visible controls start on the third row. */
             .vertical-layout .expanded-controls.always-visible {
                 margin-top: 7px;
                 margin-bottom: 0;

@@ -94,6 +94,8 @@ test("grid options in 12-column units", () => {
   assert.deepEqual(card.getGridOptions(), { rows: 1, min_rows: 1, columns: 12, min_columns: 6 });
   card.setConfig({ media_player_entity: MP, layout: "vertical" });
   assert.deepEqual(card.getGridOptions(), { rows: 3, min_rows: 3, columns: 6, min_columns: 6 });
+  card.setConfig({ media_player_entity: MP, layout: "vertical", show_volume_slider: true, volume_presets: [0.2] });
+  assert.deepEqual(card.getGridOptions(), { rows: 4, min_rows: 2, columns: 6, min_columns: 6 }, "two-row header plus two control rows");
   card.setConfig({ media_player_entity: MP, show_expand_button: true, show_volume_slider: true });
   assert.deepEqual(card.getGridOptions(), { rows: "auto", columns: 12, min_columns: 6 });
   card.setConfig({ media_player_entity: MP, show_volume_slider: true, volume_presets: [0.2] });

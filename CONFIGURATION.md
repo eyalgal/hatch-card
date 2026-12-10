@@ -4,6 +4,7 @@ Every option of [Hatch Card](README.md). The visual editor covers all of them.
 
 - [Options](#options)
 - [Secondary info](#secondary-info)
+- [Sounds](#sounds)
 - [Timer](#timer)
 - [Time Selector](#time-selector-v150)
 - [Scene Configuration](#scene-configuration)
@@ -18,19 +19,21 @@ Every option of [Hatch Card](README.md). The visual editor covers all of them.
 | `type`                     | `string`  | **Required**        | `custom:hatch-card`                                                                            |
 | `media_player_entity`      | `string`  | **Required**        | The entity ID of your media player.                                                            |
 | `light_entity`             | `string`  | `null`              | The entity ID of your light. Optional.                                                         |
+| `sound_entity`             | `string`  | `null`              | A `select` or `input_select` with the sounds. See [Sounds](#sounds).                           |
 | `name`                     | `string`  | Entity Name         | A custom name for the card.                                                                    |
 | `icon`                     | `string`  | `mdi:speaker`       | A custom icon. If not set, it uses a dynamic, sound-specific icon.                             |
 | `user_photo`               | `string`  | `null`              | A URL to a photo to use instead of an icon.                                                    |
 | `layout`                   | `string`  | `horizontal`        | Card layout. Can be `horizontal` or `vertical`.                                                |
 | `background_mode`          | `string`  | `full`              | Card background style: `full` (color fill), `volume` (fill based on volume), or `none`.        |
 | `secondary_info`           | `string`  | `Volume {volume}%`  | Custom text. Placeholders: `{volume}`, `{sound}`, `{favorite}`, `{brightness}`. Set to `''` to hide. See [Secondary info](#secondary-info). |
-| `controls_order`           | `array`   | `[...]`             | A list to re-order expanded controls (includes `volume_slider`).                               |
+| `controls_order`           | `array`   | `[...]`             | The order of the expanded controls: `brightness`, `effect`, `clock_brightness`, `volume_slider`, `volume_presets`, `sound`, `scenes`, `timer`, `time`, `toddler_lock`. A control missing from your list doesn't show. |
 | `show_volume_buttons`      | `boolean` | `true`              | Show the volume up/down buttons.                                                               |
 | `show_volume_slider`       | `boolean` | `false`             | Show a volume slider in the expanded controls.                                                 |
 | `show_expand_button`       | `boolean` | `false`             | If `true`, additional controls are hidden behind an expand button.                             |
-| `show_sound_control`       | `boolean` | `false`             | Show the sound-mode dropdown in the expanded view.                                             |
+| `show_sound_control`       | `boolean` | `false`             | Show the sound picker in the expanded view. See [Sounds](#sounds).                             |
 | `show_brightness_control`  | `boolean` | `false`             | Show the brightness slider in the expanded view.                                               |
 | `show_brightness_when_off` | `boolean` | `false`             | Show the brightness slider even when the light is off.                                         |
+| `show_effect_control`      | `boolean` | `false`             | Show a light effect picker, for lights that have effects.                                      |
 | `show_timer`               | `boolean` | `false`             | Show the sleep timer row in the expanded view. See [Timer](#timer).                            |
 | `timer_source`             | `string`  | `auto`              | `auto`, `integration` ([Simple Timer Card integration](https://github.com/eyalgal/simple-timer-card-integration)) or `entity` (a `timer.*` helper). |
 | `timer_entity`             | `string`  | `null`              | A `timer.*` helper. Optional with the integration.                                             |
@@ -69,14 +72,36 @@ Every option of [Hatch Card](README.md). The visual editor covers all of them.
 | Placeholder | Shows |
 | :-- | :-- |
 | `{volume}` | The volume, 0–100. |
-| `{sound}` | The sound, with a readable name: "Brown Noise", not "BrownNoise", and "Bedtime Birdcalls", not "TimeForBed.BedtimeBirdCalls". When a Hatch favorite is playing, its name. |
+| `{sound}` | The sound. Hatch sounds get a readable name: "Brown Noise", not "BrownNoise", and "Bedtime Birdcalls", not "TimeForBed.BedtimeBirdCalls". When a Hatch favorite is playing, its name. |
 | `{favorite}` | The name of the Hatch favorite that is playing (`current_favorite_name`), or nothing. |
 | `{brightness}` | The light brightness, 0–100. |
+
+An empty placeholder drops out with the separator next to it: with no favorite playing, `{sound} · {favorite} · {volume}%` shows `Brown Noise · 35%`.
 
 While a timer runs, the time left is added at the end.
 
 ```yaml
 secondary_info: '{sound} • {volume}%'
+```
+
+---
+
+## Sounds
+
+The sound picker, `{sound}`, the sound icon and a scene's `sound_mode` all use the same list. The card takes it from the first of these that exists:
+
+1. **`sound_entity`**: a `select` or `input_select`. A Hatch on the [ESPHome Hatch firmware](https://github.com/redi2001/hatch-rest-esphome) has one, named *Stock Sound*.
+2. **The media player's sound modes** (`sound_mode_list`), as the [Hatch integration](https://github.com/dahlb/ha_hatch) has. Hatch's bedtime and wake-up routines get their own groups.
+3. **The media player's sources** (`source_list`), as many speakers have: inputs, radio stations or playlists.
+
+```yaml
+# A Hatch on the ESPHome firmware
+type: custom:hatch-card
+media_player_entity: media_player.hatch_a1b2c3_speaker
+light_entity: light.hatch_a1b2c3_night_light
+sound_entity: select.hatch_a1b2c3_stock_sound
+show_sound_control: true
+show_effect_control: true
 ```
 
 ---
@@ -263,7 +288,7 @@ The `scenes` option takes a list of scene objects. Each object can define its ow
 | `turn_off_media` | `boolean` | Set to `true` to turn the media player off.                                                      |
 | `color`          | `string`  | Set the light color by name (`'red'`) or RGB (`'255,0,0'`).                                      |
 | `brightness`     | `number`  | Set the light brightness from 1–100.                                                             |
-| `sound_mode`     | `string`  | The sound to play, as the media player names it (example: `'WhiteNoise'`).                       |
+| `sound_mode`     | `string`  | The sound to play, from the card's [sound list](#sounds), as it is named there (example: `'WhiteNoise'` on a Hatch). |
 | `volume`         | `number`  | Set the volume from 0–100.                                                                       |
 
 ## Use Cases & Examples

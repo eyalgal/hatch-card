@@ -31,6 +31,10 @@ lock, clock brightness and battery.
 * **Readable sounds.** "Brown Noise" instead of "BrownNoise", and the Time for
   Bed and Time to Rise routines in their own groups in the sound picker. The
   new `{favorite}` placeholder shows the Hatch favorite that's playing.
+* **Sounds for any speaker (v2.1).** The sound picker also works with a
+  speaker's sources, or with a `select` such as the
+  [ESPHome Hatch firmware](https://github.com/redi2001/hatch-rest-esphome)'s
+  sound list. Lights with effects get an effect picker.
 * **Ready for Home Assistant 2026.12.** The editor works without the `mwc`
   components Home Assistant removed, and has a new Timer section. On a
   Sections dashboard, every control and every line of scenes takes one grid
@@ -60,9 +64,13 @@ lock, clock brightness and battery.
 * **Hatch Rest+**, which the card is built and tested with, and the other
   Hatch devices that the [Hatch integration](https://github.com/dahlb/ha_hatch)
   supports, such as the Rest, Rest Mini and Restore.
+* **Hatch Rest on the [ESPHome firmware](https://github.com/redi2001/hatch-rest-esphome)**,
+  with no cloud: set `sound_entity` to its sound list. See
+  [Sounds](CONFIGURATION.md#sounds).
 * **Any media player.** The light is optional. Without one, the card is a
-  speaker remote with volume, sounds and scenes.
-* **Any light.** Brightness, colors and scenes work with any `light` entity.
+  speaker remote with volume, sounds (its sources) and scenes.
+* **Any light.** Brightness, colors, effects and scenes work with any `light`
+  entity.
 
 The Hatch extras take any entity of the right kind: a `switch` for the toddler
 lock, a `light` for the clock, and a `sensor` for the battery.
@@ -131,7 +139,7 @@ show_volume_slider: true
 Everything else is in the editor and in
 [`CONFIGURATION.md`](CONFIGURATION.md).
 
-**Guides:** [Timer](CONFIGURATION.md#timer) ·
+**Guides:** [Sounds](CONFIGURATION.md#sounds) · [Timer](CONFIGURATION.md#timer) ·
 [Scenes](CONFIGURATION.md#scene-configuration) ·
 [Time selector](CONFIGURATION.md#time-selector-v150) ·
 [Examples](CONFIGURATION.md#use-cases--examples) ·

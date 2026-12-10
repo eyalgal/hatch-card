@@ -5,17 +5,20 @@
  *
  * Author: eyalgal
  * License: MIT
- * Version: 2.0.0
+ * Version: 2.1.0
  */
 import { LitElement, html, css } from "lit";
+import { live } from "lit/directives/live.js";
 
-const cardVersion = "2.0.0";
+const cardVersion = "2.1.0";
 console.info(`%c HATCH-CARD %c v${cardVersion} `, "color: white; background: #039be5; font-weight: 700;", "color: #039be5; background: white; font-weight: 700;");
 
 // Keys are normalized with soundKey(): lower case, without spaces, "_" or "-".
 const SOUND_ICON_MAP = {
     brownnoise: "mdi:sine-wave",
     whitenoise: "mdi:waveform",
+    pinknoise: "mdi:waveform",
+    stream: "mdi:water",
     ocean: "mdi:waves",
     thunderstorm: "mdi:weather-lightning",
     rain: "mdi:weather-rainy",
@@ -93,15 +96,46 @@ function formatSoundName(sound) {
         .join(" ");
 }
 
-// Sound options for a picker: plain sounds first, then one group per routine
-// type. Two sounds with the same readable name ("WhiteNoise" and
-// "White Noise") keep their id in brackets.
-function soundOptionGroups(sounds) {
-    const groups = [{ label: null, options: [] }, ...SOUND_GROUPS.map((g) => ({ label: g.label, prefix: g.prefix, options: [] }))];
-    for (const value of sounds) {
-        const group = soundGroup(value);
+// Where the card reads and sets sounds: a select / input_select in
+// sound_entity (the ESPHome Hatch firmware has one), else the media player's
+// sound modes (Hatch Rest), else its sources (other speakers).
+function soundSourceFor(config, hass) {
+    const states = hass?.states || {};
+    if (config?.sound_entity) {
+        const st = states[config.sound_entity];
+        if (!st) return null;
+        const current = st.state === 'unknown' || st.state === 'unavailable' ? null : st.state;
+        return { kind: 'select', entityId: config.sound_entity, domain: config.sound_entity.split('.')[0], options: Array.isArray(st.attributes?.options) ? st.attributes.options : [], current, readable: false };
+    }
+    const media = states[config?.media_player_entity];
+    if (!media) return null;
+    const modes = media.attributes?.sound_mode_list;
+    if (Array.isArray(modes) && modes.length) {
+        return { kind: 'sound_mode', options: modes, current: media.attributes.sound_mode ?? null, readable: true };
+    }
+    const sources = media.attributes?.source_list;
+    if (Array.isArray(sources) && sources.length) {
+        return { kind: 'source', options: sources, current: media.attributes.source ?? null, readable: false };
+    }
+    return null;
+}
+
+// Hatch's sound modes are CamelCase ids; selects and sources already read well.
+function soundDisplayName(source, value) {
+    if (isNoSound(value)) return 'No sound';
+    return source?.readable ? formatSoundName(value) : String(value);
+}
+
+// Sound options for a picker: plain sounds first, then one group per Hatch
+// routine type. Two sounds with the same name ("WhiteNoise" and "White Noise")
+// keep their id in brackets.
+function soundOptionGroups(source, values) {
+    const groups = [{ label: null, options: [] }];
+    if (source?.readable) groups.push(...SOUND_GROUPS.map((g) => ({ label: g.label, prefix: g.prefix, options: [] })));
+    for (const value of values) {
+        const group = source?.readable ? soundGroup(value) : null;
         const target = group ? groups.find((g) => g.prefix === group.prefix) : groups[0];
-        target.options.push({ value, label: isNoSound(value) ? 'No sound' : formatSoundName(value) });
+        target.options.push({ value, label: soundDisplayName(source, value) });
     }
     for (const group of groups) {
         const seen = new Set();
@@ -114,6 +148,7 @@ function soundOptionGroups(sounds) {
 }
 
 const DEFAULT_TIMER_PRESETS = [15, 30, 60, 120];
+const DEFAULT_CONTROLS_ORDER = ['brightness', 'effect', 'clock_brightness', 'volume_slider', 'volume_presets', 'sound', 'scenes', 'timer', 'time', 'toddler_lock'];
 const DEFAULT_TIMER_STEP = 5;
 const TIMER_END_ACTIONS = ["turn_off_light", "stop_sound", "set_light_color", "set_volume"];
 const TIMER_METADATA_SOURCE = "hatch-card";
@@ -328,6 +363,8 @@ class HatchCard extends LitElement {
             show_sound_control: false,
             show_brightness_control: false,
             show_brightness_when_off: false,
+            show_effect_control: false,
+            sound_entity: null,
             show_timer: false,
             timer_source: "auto",
             timer_entity: null,
@@ -358,17 +395,7 @@ class HatchCard extends LitElement {
             timer_presets: DEFAULT_TIMER_PRESETS,
             scenes: [],
             scenes_per_row: 4,
-            controls_order: [
-                'brightness',
-                'clock_brightness',
-                'volume_slider',
-                'volume_presets',
-                'sound',
-                'scenes',
-                'timer',
-                'time',
-                'toddler_lock'
-            ],
+            controls_order: DEFAULT_CONTROLS_ORDER,
             ...config,
         };
 
@@ -389,11 +416,32 @@ class HatchCard extends LitElement {
         return document.createElement("hatch-card-editor");
     }
 
-    static getStubConfig() {
-        return {
-            type: "custom:hatch-card",
-            media_player_entity: "",
-        };
+    // The card picker's preview: a Hatch (or the first speaker) with the
+    // light and sound select on the same device.
+    static getStubConfig(hass) {
+        const config = { type: "custom:hatch-card", media_player_entity: "" };
+        const states = hass?.states || {};
+        const entities = hass?.entities || {};
+        const players = Object.keys(states).filter((id) => id.startsWith("media_player.")).sort();
+        if (!players.length) return config;
+        const isHatch = (id) => /hatch/i.test(entities[id]?.platform || "") || /hatch/i.test(id);
+        const media = players.find(isHatch)
+            || players.find((id) => Array.isArray(states[id].attributes?.sound_mode_list))
+            || players[0];
+        config.media_player_entity = media;
+        const deviceId = entities[media]?.device_id;
+        if (!deviceId) return config;
+        const onDevice = (domain) => Object.keys(entities)
+            .filter((id) => id.startsWith(`${domain}.`) && entities[id].device_id === deviceId && states[id])
+            .sort();
+        const lights = onDevice("light");
+        const light = lights.find((id) => !/clock|display/i.test(id)) || lights[0];
+        if (light) config.light_entity = light;
+        if (!Array.isArray(states[media].attributes?.sound_mode_list)) {
+            const sound = onDevice("select").find((id) => /sound/i.test(id));
+            if (sound) config.sound_entity = sound;
+        }
+        return config;
     }
 
     connectedCallback() {
@@ -711,11 +759,11 @@ class HatchCard extends LitElement {
 
         const volumeLevel = this._getVolumeLevel();
         const volumePercent = Math.round(volumeLevel * 100);
-        const soundMode = mediaState.attributes.sound_mode;
-        const soundIcon = getSoundIcon(soundMode);
+        const soundSource = soundSourceFor(this._config, this.hass);
+        const soundIcon = getSoundIcon(soundSource?.current);
         const placeholders = {
             volume: volumePercent,
-            sound: this._soundLabel(mediaState),
+            sound: this._soundLabel(mediaState, soundSource),
             favorite: mediaState.attributes.current_favorite_name || '',
             brightness: hasLight ? brightnessPercent : '',
         };
@@ -753,7 +801,8 @@ class HatchCard extends LitElement {
                 case 'clock_brightness': return hasLight && this._config.show_clock_brightness;
                 case 'volume_slider': return this._config.show_volume_slider;
                 case 'volume_presets': return this._config.volume_presets && this._config.volume_presets.length > 0;
-                case 'sound': return this._config.show_sound_control && mediaState.attributes.sound_mode_list && mediaState.attributes.sound_mode_list.length > 0;
+                case 'sound': return this._config.show_sound_control && soundSource?.options.length > 0;
+                case 'effect': return this._effectVisible(lightState);
                 case 'scenes': return this._config.show_scenes;
                 case 'timer': return this._config.show_timer && !!this._timerMode();
                 case 'time': return this._config.show_time && !!this._config.time_entity;
@@ -777,7 +826,7 @@ class HatchCard extends LitElement {
                     ? this._renderVerticalLayout(isOn, lightColor, secondaryInfo, activeIcon, volumePercent, name, showExpandButton)
                     : this._renderHorizontalLayout(isOn, lightColor, secondaryInfo, activeIcon, volumePercent, name, showExpandButton)
                 }
-                ${showExpandedControls ? this._renderExpandedControls(isOn, lightColor, brightness, volumeLevel, mediaState, hasLight) : ''}
+                ${showExpandedControls ? this._renderExpandedControls(isOn, lightColor, brightness, volumeLevel, mediaState, hasLight, soundSource, lightState) : ''}
                 </div>      
             </ha-card>
         `;
@@ -871,7 +920,7 @@ class HatchCard extends LitElement {
         `;
     }
 
-    _renderExpandedControls(isOn, lightColor, brightness, volumeLevel, mediaState, hasLight) {
+    _renderExpandedControls(isOn, lightColor, brightness, volumeLevel, mediaState, hasLight, soundSource, lightState) {
         const showAlways = !this._config.show_expand_button;
         const controlsMap = {
             brightness: {
@@ -891,8 +940,12 @@ class HatchCard extends LitElement {
                 render: () => this._renderVolumePresetsControl(volumeLevel, lightColor),
             },
             sound: {
-                is_visible: () => this._config.show_sound_control && mediaState.attributes.sound_mode_list && mediaState.attributes.sound_mode_list.length > 0,
-                render: () => this._renderSoundControl(mediaState),
+                is_visible: () => this._config.show_sound_control && soundSource?.options.length > 0,
+                render: () => this._renderSoundControl(soundSource),
+            },
+            effect: {
+                is_visible: () => this._effectVisible(lightState),
+                render: () => this._renderEffectControl(lightState),
             },
             scenes: {
                 is_visible: () => this._config.show_scenes && this._config.scenes && this._config.scenes.length > 0,
@@ -1018,33 +1071,40 @@ class HatchCard extends LitElement {
         `;
     }
 
-    // The favorite's name when one is playing, else the readable sound name.
-    _soundLabel(mediaState) {
+    // The favorite's name when one is playing, else the sound's name.
+    _soundLabel(mediaState, source) {
         const favorite = mediaState.attributes.current_favorite_name;
         if (favorite) return favorite;
-        return formatSoundName(mediaState.attributes.sound_mode);
+        if (!source) return '';
+        return soundDisplayName(source, source.current);
     }
 
+    // An empty placeholder takes one separator next to it along ("Brown Noise
+    // · {favorite} · 25%" becomes "Brown Noise · 25%"), so no stray dots remain.
     _formatSecondaryInfo(template, values) {
         if (typeof template !== 'string' || template.trim() === '') return '';
-        return template
-            .replace(/\{(volume|sound|favorite|brightness)\}/g, (_, key) => String(values[key] ?? ''))
-            .trim();
+        const EMPTY = '\u0000';
+        const SEP = '\\s*[•·|,–—-]\\s*';
+        let text = template.replace(/\{(volume|sound|favorite|brightness)\}/g, (_, key) => {
+            const value = values[key];
+            return value === undefined || value === null || String(value) === '' ? EMPTY : String(value);
+        });
+        if (text.includes(EMPTY)) {
+            text = text
+                .replace(new RegExp(`(?:${SEP})?${EMPTY}(?:%)?`, 'g'), EMPTY)
+                .replace(new RegExp(`${EMPTY}+`, 'g'), EMPTY)
+                .replace(new RegExp(`^\\s*${EMPTY}(?:${SEP})?`), '')
+                .replace(new RegExp(`(?:${SEP})?${EMPTY}`, 'g'), '');
+        }
+        return text.replace(/\s{2,}/g, ' ').trim();
     }
 
-    _renderSoundSelect(mediaState) {
-        const soundListFromAttr = mediaState.attributes.sound_mode_list;
-        if (!soundListFromAttr || !Array.isArray(soundListFromAttr)) {
-            return this._renderWarning("'sound_mode_list' attribute not available.");
-        }
+    _renderSoundSelect(source) {
+        const selectedOption = source.current ?? 'NONE';
+        const values = [...source.options];
+        if (!values.includes(selectedOption)) values.unshift(selectedOption);
 
-        const selectedOption = mediaState.attributes.sound_mode || 'NONE';
-        const fullSoundList = [...soundListFromAttr];
-        if (selectedOption && !fullSoundList.includes(selectedOption)) {
-            fullSoundList.unshift(selectedOption);
-        }
-
-        const groups = soundOptionGroups(fullSoundList);
+        const groups = soundOptionGroups(source, values);
         const stop = (e) => e.stopPropagation();
         const renderOption = (it) => html`<option value="${it.value}" ?selected="${it.value === selectedOption}">${it.label}</option>`;
 
@@ -1053,7 +1113,8 @@ class HatchCard extends LitElement {
                 <select
                     class="sound-select"
                     aria-label="Sound"
-                    @change="${this._handleSoundChange}"
+                    .value="${live(selectedOption)}"
+                    @change="${(e) => this._selectSound(source, e.target.value)}"
                     @mousedown="${stop}"
                     @click="${stop}"
                     @touchstart="${stop}"
@@ -1063,6 +1124,38 @@ class HatchCard extends LitElement {
                         : group.options.map(renderOption))}
                 </select>
                 <ha-icon class="select-arrow" icon="mdi:menu-down"></ha-icon>
+            </div>
+        `;
+    }
+
+    _effectVisible(lightState) {
+        const effects = lightState?.attributes?.effect_list;
+        return !!this._config.show_effect_control && Array.isArray(effects) && effects.length > 0;
+    }
+
+    _renderEffectControl(lightState) {
+        const effects = lightState.attributes.effect_list;
+        const current = lightState.attributes.effect ?? '';
+        const values = current && !effects.includes(current) ? [current, ...effects] : effects;
+        const stop = (e) => e.stopPropagation();
+        return html`
+            <div class="control-row">
+                <ha-icon icon="mdi:creation"></ha-icon>
+                <div class="select-wrapper">
+                    <select
+                        class="sound-select"
+                        aria-label="Light effect"
+                        .value="${live(current)}"
+                        @change="${(e) => this._setEffect(e.target.value)}"
+                        @mousedown="${stop}"
+                        @click="${stop}"
+                        @touchstart="${stop}"
+                    >
+                        ${current ? '' : html`<option value="" selected disabled>Effect</option>`}
+                        ${values.map((effect) => html`<option value="${effect}" ?selected="${effect === current}">${effect}</option>`)}
+                    </select>
+                    <ha-icon class="select-arrow" icon="mdi:menu-down"></ha-icon>
+                </div>
             </div>
         `;
     }
@@ -1240,11 +1333,11 @@ class HatchCard extends LitElement {
         `;
     }
 
-    _renderSoundControl(mediaState) {
+    _renderSoundControl(source) {
         return html`
             <div class="control-row">
                 <ha-icon icon="mdi:music-note"></ha-icon>
-                ${this._renderSoundSelect(mediaState)}
+                ${this._renderSoundSelect(source)}
             </div>
         `;
     }
@@ -1742,16 +1835,33 @@ class HatchCard extends LitElement {
         });
     }
 
-    _handleSoundChange(e) {
-        const newSound = (e.detail && e.detail.value !== undefined) ? e.detail.value : e.target.value;
-        const mediaState = this.hass.states[this._config.media_player_entity];
-        if (newSound && newSound !== mediaState.attributes.sound_mode) {
-            this._vibrate();
-            this.hass.callService("media_player", "select_sound_mode", {
+    // force: scenes send the sound even when it is already selected, which
+    // starts playback on a stopped Hatch.
+    _selectSound(source, value, { force = false } = {}) {
+        if (!source || !value || (!force && value === source.current)) return;
+        this._vibrate();
+        if (source.kind === 'select') {
+            this.hass.callService(source.domain === 'input_select' ? 'input_select' : 'select', 'select_option', {
+                entity_id: source.entityId,
+                option: value,
+            });
+        } else if (source.kind === 'source') {
+            this.hass.callService('media_player', 'select_source', {
                 entity_id: this._config.media_player_entity,
-                sound_mode: newSound,
+                source: value,
+            });
+        } else {
+            this.hass.callService('media_player', 'select_sound_mode', {
+                entity_id: this._config.media_player_entity,
+                sound_mode: value,
             });
         }
+    }
+
+    _setEffect(effect) {
+        if (!effect || !this._config.light_entity) return;
+        this._vibrate();
+        this.hass.callService('light', 'turn_on', { entity_id: this._config.light_entity, effect });
     }
 
     _toggleToddlerLock() {
@@ -1843,8 +1953,7 @@ class HatchCard extends LitElement {
     _timerIcon() {
         const isIcon = (v) => typeof v === 'string' && /^[\w-]+:[\w-]+$/.test(v);
         if (isIcon(this._userProvidedIcon)) return this._userProvidedIcon;
-        const media = this.hass.states[this._config.media_player_entity];
-        const soundIcon = getSoundIcon(media?.attributes?.sound_mode);
+        const soundIcon = getSoundIcon(soundSourceFor(this._config, this.hass)?.current);
         if (soundIcon) return soundIcon;
         return isIcon(this._config.icon) ? this._config.icon : null;
     }
@@ -1990,7 +2099,7 @@ class HatchCard extends LitElement {
             this.hass.callService("media_player", "volume_set", { entity_id: this._config.media_player_entity, volume_level: 0 });
         } else {
             if (scene.sound_mode) {
-                this.hass.callService("media_player", "select_sound_mode", { entity_id: this._config.media_player_entity, sound_mode: scene.sound_mode });
+                this._selectSound(soundSourceFor(this._config, this.hass), scene.sound_mode, { force: true });
             }
             if (scene.volume !== undefined && scene.volume !== null && scene.volume !== '') {
                 const volume = parseFloat(scene.volume) / 100;
@@ -2018,7 +2127,7 @@ class HatchCard extends LitElement {
         const hasLight = !!lightState;
         const lightOn = hasLight && lightState.state === 'on';
         const mediaState = c.media_player_entity ? this.hass?.states?.[c.media_player_entity] : null;
-        const soundModes = mediaState?.attributes?.sound_mode_list;
+        const soundSource = soundSourceFor(c, this.hass);
         const controls = Array.isArray(c.controls_order) ? c.controls_order : [];
         let rows = 0;
         for (const key of controls) {
@@ -2037,7 +2146,10 @@ class HatchCard extends LitElement {
                     enabled = Array.isArray(c.volume_presets) && c.volume_presets.length > 0;
                     break;
                 case 'sound':
-                    enabled = !!c.show_sound_control && Array.isArray(soundModes) && soundModes.length > 0;
+                    enabled = !!c.show_sound_control && soundSource?.options.length > 0;
+                    break;
+                case 'effect':
+                    enabled = hasLight && this._effectVisible(lightState);
                     break;
                 case 'scenes':
                     if (!!c.show_scenes && Array.isArray(c.scenes) && c.scenes.length > 0) {
@@ -2082,9 +2194,11 @@ class HatchCard extends LitElement {
         }
         const extra = this._countAlwaysVisibleControlRows();
         if (isVertical) {
+            // On its own a vertical card is three rows; with controls below,
+            // its header shrinks to two rows and each control adds one.
             return {
-                rows: 3 + extra,
-                min_rows: 3,
+                rows: extra ? 2 + extra : 3,
+                min_rows: extra ? 2 : 3,
                 columns: 6,
                 min_columns: 6,
             };
@@ -2337,9 +2451,11 @@ class HatchCard extends LitElement {
                 padding-top: 0;
                 padding-bottom: 0;
             }
+            /* The vertical header (120px) fills two Sections grid rows, so its
+               always-visible controls start on the third row. */
             .vertical-layout .expanded-controls.always-visible {
-                margin-top: 3px;
-                margin-bottom: 4px;
+                margin-top: 7px;
+                margin-bottom: 0;
                 padding: 0;
                 position: relative;
                 z-index: 1;
@@ -2884,6 +3000,7 @@ class HatchCardEditor extends LitElement {
             show_scenes: false,
             show_expand_button: false,
             show_brightness_when_off: false,
+            show_effect_control: false,
             haptic: true,
             volume_click_control: true,
             animation_duration: 250,
@@ -2899,9 +3016,7 @@ class HatchCardEditor extends LitElement {
             show_time: false,
             show_battery_indicator: false,
             show_battery_percentage: true,
-            controls_order: [
-                'brightness', 'clock_brightness', 'volume_slider', 'volume_presets', 'sound', 'scenes', 'timer', 'time', 'toddler_lock'
-            ],
+            controls_order: DEFAULT_CONTROLS_ORDER,
         };
     }
 
@@ -3003,9 +3118,8 @@ class HatchCardEditor extends LitElement {
         if (!this._config) return html`<div>No configuration</div>`;
 
         const hasLight = !!this._config.light_entity;
-        const currentMediaPlayer = this._config?.media_player_entity;
-        const baseSoundModes = currentMediaPlayer && this.hass.states[currentMediaPlayer] 
-            ? this.hass.states[currentMediaPlayer].attributes.sound_mode_list || [] : [];
+        const sceneSoundSource = soundSourceFor(this._config, this.hass);
+        const baseSoundModes = sceneSoundSource ? sceneSoundSource.options : [];
 
         const basicSchema = [
             {
@@ -3023,6 +3137,12 @@ class HatchCardEditor extends LitElement {
                 name: "light_entity",
                 label: "Light Entity (Optional)",
                 selector: { entity: { domain: "light" } }
+            },
+            {
+                name: "sound_entity",
+                label: "Sound Entity (Optional)",
+                helper: "A select with the sounds, for speakers without sound modes, such as a Hatch on the ESPHome firmware.",
+                selector: { entity: { domain: ["select", "input_select"] } }
             },
             {
                 name: "icon",
@@ -3167,7 +3287,7 @@ class HatchCardEditor extends LitElement {
         };
 
         const basicContent = html`
-            <div class="form-block" data-search-text="name media player entity light entity default icon user photo url">
+            <div class="form-block" data-search-text="name media player entity light entity sound entity select default icon user photo url">
                 ${this._form(basicSchema)}
             </div>
         `;
@@ -3178,7 +3298,7 @@ class HatchCardEditor extends LitElement {
                 ...(hasLight ? { background_mode: this._config.background_mode || 'full' } : {}),
             })}
             ${this._tf({ id: 'secondary_info', label: 'Secondary Info (Optional)', value: this._config?.secondary_info !== undefined ? this._config.secondary_info : 'Volume {volume}%', helper: 'Placeholders: {volume}, {sound}, {favorite}, {brightness}' })}
-            ${this._tf({ id: 'controls_order', label: 'Expanded Controls Order (Optional)', value: (this._config?.controls_order || ['brightness', 'clock_brightness', 'volume_slider', 'volume_presets', 'sound', 'scenes', 'timer', 'time', 'toddler_lock']).join(', '), helper: 'Comma-separated list of control keys.' })}
+            ${this._tf({ id: 'controls_order', label: 'Expanded Controls Order (Optional)', value: (this._config?.controls_order || DEFAULT_CONTROLS_ORDER).join(', '), helper: 'Comma-separated list of control keys.' })}
         `;
 
         const controlsContent = html`
@@ -3190,6 +3310,7 @@ class HatchCardEditor extends LitElement {
                 ${hasLight ? html`
                     <label class="switch-wrapper"><ha-switch id="show_brightness_control" .checked="${this._config?.show_brightness_control === true}" @change="${this._valueChanged}"></ha-switch><div class="switch-label"><span>Show Brightness Control</span></div></label>
                     <label class="switch-wrapper"><ha-switch id="show_brightness_when_off" .checked="${this._config?.show_brightness_when_off === true}" @change="${this._valueChanged}"></ha-switch><div class="switch-label"><span>Show Brightness When Off</span></div></label>
+                    <label class="switch-wrapper"><ha-switch id="show_effect_control" .checked="${this._config?.show_effect_control === true}" @change="${this._valueChanged}"></ha-switch><div class="switch-label"><span>Show Effect Control</span><div class="switch-description">For lights that have effects</div></div></label>
                 ` : ''}
                 <label class="switch-wrapper"><ha-switch id="show_timer" .checked="${this._config?.show_timer === true}" @change="${this._valueChanged}"></ha-switch><div class="switch-label"><span>Show Timer Control</span></div></label>
                 <label class="switch-wrapper"><ha-switch id="show_scenes" .checked="${this._config?.show_scenes === true}" @change="${this._valueChanged}"></ha-switch><div class="switch-label"><span>Show Scene Control</span></div></label>
@@ -3302,7 +3423,7 @@ class HatchCardEditor extends LitElement {
                                             <ha-form
                                                 .hass=${this.hass}
                                                 .data=${{ sound_mode: scene.sound_mode || '' }}
-                                                .schema=${[{ name: 'sound_mode', label: 'Sound', selector: { select: { mode: 'dropdown', options: sceneSoundModes.map((m) => ({ value: m, label: soundGroup(m) ? `${soundGroup(m).label}: ${formatSoundName(m)}` : formatSoundName(m) })) } } }]}
+                                                .schema=${[{ name: 'sound_mode', label: 'Sound', selector: { select: { mode: 'dropdown', options: sceneSoundModes.map((m) => ({ value: m, label: sceneSoundSource?.readable && soundGroup(m) ? `${soundGroup(m).label}: ${formatSoundName(m)}` : soundDisplayName(sceneSoundSource, m) })) } } }]}
                                                 .computeLabel=${(field) => field.label}
                                                 @value-changed=${(e) => this._setSceneValue(index, 'sound_mode', e.detail?.value?.sound_mode || null)}
                                             ></ha-form>

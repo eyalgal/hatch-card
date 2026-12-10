@@ -47,18 +47,19 @@ timer_end_brightness: 40
 
 Entities:
 - `media_player_entity` (required), `light_entity` (optional; without it the card is sound-only).
+- `sound_entity` (optional): a `select` / `input_select` with the sounds. The sound list comes from `sound_entity`, else the media player's `sound_mode_list` (Hatch), else its `source_list`.
 - `name`, `icon`, `user_photo`.
 
 Layout and text:
 - `layout`: `horizontal` (default) or `vertical`.
 - `background_mode`: `full` (default), `volume`, `none`.
-- `secondary_info` (`Volume {volume}%`): placeholders `{volume}`, `{sound}` (readable sound name, or the playing favorite's name), `{favorite}` (`current_favorite_name`), `{brightness}`. `''` hides it.
-- `controls_order`: any of `brightness`, `clock_brightness`, `volume_slider`, `volume_presets`, `sound`, `scenes`, `timer`, `time`, `toddler_lock`.
+- `secondary_info` (`Volume {volume}%`): placeholders `{volume}`, `{sound}` (readable sound name, or the playing favorite's name), `{favorite}` (`current_favorite_name`), `{brightness}`. An empty placeholder drops out with its separator. `''` hides it.
+- `controls_order`: any of `brightness`, `effect`, `clock_brightness`, `volume_slider`, `volume_presets`, `sound`, `scenes`, `timer`, `time`, `toddler_lock`.
 - `show_expand_button` (false): hide the controls behind a button.
 
 Controls (all false unless noted):
 - `show_volume_buttons` (true), `show_volume_slider`, `volume_presets` (list of 0–1), `volume_step` (0.01), `volume_click_control` (true).
-- `show_sound_control`, `show_brightness_control`, `show_brightness_when_off`.
+- `show_sound_control`, `show_brightness_control`, `show_brightness_when_off`, `show_effect_control` (lights with effects).
 - `show_scenes`, `scenes`, `scenes_per_row` (4). A scene has `name`, `icon`, and either `entity_id` (a `scene.*` or `script.*`) or manual `color`, `brightness`, `sound_mode`, `volume`, `turn_off_light`, `turn_off_media`, `transition`.
 - `show_time` with `time_entity` (an `input_datetime` with time only) and `time_name`.
 - `show_toddler_lock` with `toddler_lock_entity`; `show_clock_brightness` with `clock_brightness_entity`; `show_battery_indicator` with `battery_level_entity`, `charging_status_entity`, `show_battery_percentage` (true).
@@ -78,7 +79,8 @@ Theming: CSS variables `--hatch-control-height`, `--hatch-control-border-radius`
 - Removed options: `sync_hatch_timer`, `timer_action_turn_off_light`, `timer_action_light_color`, and `timer_entity: input_text.*`. Do not write them. Use `timer_end_actions` with the integration.
 - `timer_end_actions` needs the Simple Timer Card integration (`simple-timer-card-integration`, domain `simple_timer_card`). With a `timer.*` helper, the card only starts and cancels the timer; act on it with an automation on `timer.finished`.
 - If both a valid `timer_entity` and the integration exist, `auto` uses the helper. Remove `timer_entity` or set `timer_source: integration` to use the integration.
-- `sound_mode` values in scenes are the media player's own names (`BrownNoise`, `TimeForBed.CalmingMelody`), not the readable names the card shows.
+- `sound_mode` values in scenes are the raw names from the sound list (`BrownNoise`, `TimeForBed.CalmingMelody` on a Hatch; the option or source name otherwise), not the readable names the card shows.
+- A Hatch on the ESPHome firmware (redi2001/hatch-rest-esphome) needs `sound_entity: select.<hatch>_stock_sound` for sounds.
 - Hatch media players support `media_stop`, not `turn_off` or `media_pause`.
 - The integration's timers carry `metadata.source: hatch-card` and `metadata.media_player`. Automations can use them with the `simple_timer_card_timer` event.
 - Call HACS "Marketplace (fka HACS)".

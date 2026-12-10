@@ -3,26 +3,45 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const t$1=globalThis,e$2=t$1.ShadowRoot&&(void 0===t$1.ShadyCSS||t$1.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,s$2=Symbol(),o$3=new WeakMap;let n$2 = class n{constructor(t,e,o){if(this._$cssResult$=true,o!==s$2)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e;}get styleSheet(){let t=this.o;const s=this.t;if(e$2&&void 0===t){const e=void 0!==s&&1===s.length;e&&(t=o$3.get(s)),void 0===t&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),e&&o$3.set(s,t));}return t}toString(){return this.cssText}};const r$2=t=>new n$2("string"==typeof t?t:t+"",void 0,s$2),i$3=(t,...e)=>{const o=1===t.length?t[0]:e.reduce((e,s,o)=>e+(t=>{if(true===t._$cssResult$)return t.cssText;if("number"==typeof t)return t;throw Error("Value passed to 'css' function must be a 'css' function result: "+t+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(s)+t[o+1],t[0]);return new n$2(o,t,s$2)},S$1=(s,o)=>{if(e$2)s.adoptedStyleSheets=o.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(const e of o){const o=document.createElement("style"),n=t$1.litNonce;void 0!==n&&o.setAttribute("nonce",n),o.textContent=e.cssText,s.appendChild(o);}},c$2=e$2?t=>t:t=>t instanceof CSSStyleSheet?(t=>{let e="";for(const s of t.cssRules)e+=s.cssText;return r$2(e)})(t):t;
+const t$2=globalThis,e$3=t$2.ShadowRoot&&(void 0===t$2.ShadyCSS||t$2.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,s$2=Symbol(),o$3=new WeakMap;let n$2 = class n{constructor(t,e,o){if(this._$cssResult$=true,o!==s$2)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e;}get styleSheet(){let t=this.o;const s=this.t;if(e$3&&void 0===t){const e=void 0!==s&&1===s.length;e&&(t=o$3.get(s)),void 0===t&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),e&&o$3.set(s,t));}return t}toString(){return this.cssText}};const r$3=t=>new n$2("string"==typeof t?t:t+"",void 0,s$2),i$4=(t,...e)=>{const o=1===t.length?t[0]:e.reduce((e,s,o)=>e+(t=>{if(true===t._$cssResult$)return t.cssText;if("number"==typeof t)return t;throw Error("Value passed to 'css' function must be a 'css' function result: "+t+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(s)+t[o+1],t[0]);return new n$2(o,t,s$2)},S$1=(s,o)=>{if(e$3)s.adoptedStyleSheets=o.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(const e of o){const o=document.createElement("style"),n=t$2.litNonce;void 0!==n&&o.setAttribute("nonce",n),o.textContent=e.cssText,s.appendChild(o);}},c$2=e$3?t=>t:t=>t instanceof CSSStyleSheet?(t=>{let e="";for(const s of t.cssRules)e+=s.cssText;return r$3(e)})(t):t;
 
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */const{is:i$2,defineProperty:e$1,getOwnPropertyDescriptor:h$1,getOwnPropertyNames:r$1,getOwnPropertySymbols:o$2,getPrototypeOf:n$1}=Object,a$1=globalThis,c$1=a$1.trustedTypes,l$1=c$1?c$1.emptyScript:"",p$1=a$1.reactiveElementPolyfillSupport,d$1=(t,s)=>t,u$1={toAttribute(t,s){switch(s){case Boolean:t=t?l$1:null;break;case Object:case Array:t=null==t?t:JSON.stringify(t);}return t},fromAttribute(t,s){let i=t;switch(s){case Boolean:i=null!==t;break;case Number:i=null===t?null:Number(t);break;case Object:case Array:try{i=JSON.parse(t);}catch(t){i=null;}}return i}},f$1=(t,s)=>!i$2(t,s),b$1={attribute:true,type:String,converter:u$1,reflect:false,useDefault:false,hasChanged:f$1};Symbol.metadata??=Symbol("metadata"),a$1.litPropertyMetadata??=new WeakMap;let y$1 = class y extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??=[]).push(t);}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,s=b$1){if(s.state&&(s.attribute=false),this._$Ei(),this.prototype.hasOwnProperty(t)&&((s=Object.create(s)).wrapped=true),this.elementProperties.set(t,s),!s.noAccessor){const i=Symbol(),h=this.getPropertyDescriptor(t,i,s);void 0!==h&&e$1(this.prototype,t,h);}}static getPropertyDescriptor(t,s,i){const{get:e,set:r}=h$1(this.prototype,t)??{get(){return this[s]},set(t){this[s]=t;}};return {get:e,set(s){const h=e?.call(this);r?.call(this,s),this.requestUpdate(t,h,i);},configurable:true,enumerable:true}}static getPropertyOptions(t){return this.elementProperties.get(t)??b$1}static _$Ei(){if(this.hasOwnProperty(d$1("elementProperties")))return;const t=n$1(this);t.finalize(),void 0!==t.l&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties);}static finalize(){if(this.hasOwnProperty(d$1("finalized")))return;if(this.finalized=true,this._$Ei(),this.hasOwnProperty(d$1("properties"))){const t=this.properties,s=[...r$1(t),...o$2(t)];for(const i of s)this.createProperty(i,t[i]);}const t=this[Symbol.metadata];if(null!==t){const s=litPropertyMetadata.get(t);if(void 0!==s)for(const[t,i]of s)this.elementProperties.set(t,i);}this._$Eh=new Map;for(const[t,s]of this.elementProperties){const i=this._$Eu(t,s);void 0!==i&&this._$Eh.set(i,t);}this.elementStyles=this.finalizeStyles(this.styles);}static finalizeStyles(s){const i=[];if(Array.isArray(s)){const e=new Set(s.flat(1/0).reverse());for(const s of e)i.unshift(c$2(s));}else void 0!==s&&i.push(c$2(s));return i}static _$Eu(t,s){const i=s.attribute;return  false===i?void 0:"string"==typeof i?i:"string"==typeof t?t.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=false,this.hasUpdated=false,this._$Em=null,this._$Ev();}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this));}addController(t){(this._$EO??=new Set).add(t),void 0!==this.renderRoot&&this.isConnected&&t.hostConnected?.();}removeController(t){this._$EO?.delete(t);}_$E_(){const t=new Map,s=this.constructor.elementProperties;for(const i of s.keys())this.hasOwnProperty(i)&&(t.set(i,this[i]),delete this[i]);t.size>0&&(this._$Ep=t);}createRenderRoot(){const t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return S$1(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(true),this._$EO?.forEach(t=>t.hostConnected?.());}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.());}attributeChangedCallback(t,s,i){this._$AK(t,i);}_$ET(t,s){const i=this.constructor.elementProperties.get(t),e=this.constructor._$Eu(t,i);if(void 0!==e&&true===i.reflect){const h=(void 0!==i.converter?.toAttribute?i.converter:u$1).toAttribute(s,i.type);this._$Em=t,null==h?this.removeAttribute(e):this.setAttribute(e,h),this._$Em=null;}}_$AK(t,s){const i=this.constructor,e=i._$Eh.get(t);if(void 0!==e&&this._$Em!==e){const t=i.getPropertyOptions(e),h="function"==typeof t.converter?{fromAttribute:t.converter}:void 0!==t.converter?.fromAttribute?t.converter:u$1;this._$Em=e;const r=h.fromAttribute(s,t.type);this[e]=r??this._$Ej?.get(e)??r,this._$Em=null;}}requestUpdate(t,s,i,e=false,h){if(void 0!==t){const r=this.constructor;if(false===e&&(h=this[t]),i??=r.getPropertyOptions(t),!((i.hasChanged??f$1)(h,s)||i.useDefault&&i.reflect&&h===this._$Ej?.get(t)&&!this.hasAttribute(r._$Eu(t,i))))return;this.C(t,s,i);} false===this.isUpdatePending&&(this._$ES=this._$EP());}C(t,s,{useDefault:i,reflect:e,wrapped:h},r){i&&!(this._$Ej??=new Map).has(t)&&(this._$Ej.set(t,r??s??this[t]),true!==h||void 0!==r)||(this._$AL.has(t)||(this.hasUpdated||i||(s=void 0),this._$AL.set(t,s)),true===e&&this._$Em!==t&&(this._$Eq??=new Set).add(t));}async _$EP(){this.isUpdatePending=true;try{await this._$ES;}catch(t){Promise.reject(t);}const t=this.scheduleUpdate();return null!=t&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(const[t,s]of this._$Ep)this[t]=s;this._$Ep=void 0;}const t=this.constructor.elementProperties;if(t.size>0)for(const[s,i]of t){const{wrapped:t}=i,e=this[s];true!==t||this._$AL.has(s)||void 0===e||this.C(s,void 0,i,e);}}let t=false;const s=this._$AL;try{t=this.shouldUpdate(s),t?(this.willUpdate(s),this._$EO?.forEach(t=>t.hostUpdate?.()),this.update(s)):this._$EM();}catch(s){throw t=false,this._$EM(),s}t&&this._$AE(s);}willUpdate(t){}_$AE(t){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=true,this.firstUpdated(t)),this.updated(t);}_$EM(){this._$AL=new Map,this.isUpdatePending=false;}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return  true}update(t){this._$Eq&&=this._$Eq.forEach(t=>this._$ET(t,this[t])),this._$EM();}updated(t){}firstUpdated(t){}};y$1.elementStyles=[],y$1.shadowRootOptions={mode:"open"},y$1[d$1("elementProperties")]=new Map,y$1[d$1("finalized")]=new Map,p$1?.({ReactiveElement:y$1}),(a$1.reactiveElementVersions??=[]).push("2.1.2");
+ */const{is:i$3,defineProperty:e$2,getOwnPropertyDescriptor:h$1,getOwnPropertyNames:r$2,getOwnPropertySymbols:o$2,getPrototypeOf:n$1}=Object,a$1=globalThis,c$1=a$1.trustedTypes,l$2=c$1?c$1.emptyScript:"",p$2=a$1.reactiveElementPolyfillSupport,d$1=(t,s)=>t,u$1={toAttribute(t,s){switch(s){case Boolean:t=t?l$2:null;break;case Object:case Array:t=null==t?t:JSON.stringify(t);}return t},fromAttribute(t,s){let i=t;switch(s){case Boolean:i=null!==t;break;case Number:i=null===t?null:Number(t);break;case Object:case Array:try{i=JSON.parse(t);}catch(t){i=null;}}return i}},f$1=(t,s)=>!i$3(t,s),b$1={attribute:true,type:String,converter:u$1,reflect:false,useDefault:false,hasChanged:f$1};Symbol.metadata??=Symbol("metadata"),a$1.litPropertyMetadata??=new WeakMap;let y$1 = class y extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??=[]).push(t);}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,s=b$1){if(s.state&&(s.attribute=false),this._$Ei(),this.prototype.hasOwnProperty(t)&&((s=Object.create(s)).wrapped=true),this.elementProperties.set(t,s),!s.noAccessor){const i=Symbol(),h=this.getPropertyDescriptor(t,i,s);void 0!==h&&e$2(this.prototype,t,h);}}static getPropertyDescriptor(t,s,i){const{get:e,set:r}=h$1(this.prototype,t)??{get(){return this[s]},set(t){this[s]=t;}};return {get:e,set(s){const h=e?.call(this);r?.call(this,s),this.requestUpdate(t,h,i);},configurable:true,enumerable:true}}static getPropertyOptions(t){return this.elementProperties.get(t)??b$1}static _$Ei(){if(this.hasOwnProperty(d$1("elementProperties")))return;const t=n$1(this);t.finalize(),void 0!==t.l&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties);}static finalize(){if(this.hasOwnProperty(d$1("finalized")))return;if(this.finalized=true,this._$Ei(),this.hasOwnProperty(d$1("properties"))){const t=this.properties,s=[...r$2(t),...o$2(t)];for(const i of s)this.createProperty(i,t[i]);}const t=this[Symbol.metadata];if(null!==t){const s=litPropertyMetadata.get(t);if(void 0!==s)for(const[t,i]of s)this.elementProperties.set(t,i);}this._$Eh=new Map;for(const[t,s]of this.elementProperties){const i=this._$Eu(t,s);void 0!==i&&this._$Eh.set(i,t);}this.elementStyles=this.finalizeStyles(this.styles);}static finalizeStyles(s){const i=[];if(Array.isArray(s)){const e=new Set(s.flat(1/0).reverse());for(const s of e)i.unshift(c$2(s));}else void 0!==s&&i.push(c$2(s));return i}static _$Eu(t,s){const i=s.attribute;return  false===i?void 0:"string"==typeof i?i:"string"==typeof t?t.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=false,this.hasUpdated=false,this._$Em=null,this._$Ev();}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this));}addController(t){(this._$EO??=new Set).add(t),void 0!==this.renderRoot&&this.isConnected&&t.hostConnected?.();}removeController(t){this._$EO?.delete(t);}_$E_(){const t=new Map,s=this.constructor.elementProperties;for(const i of s.keys())this.hasOwnProperty(i)&&(t.set(i,this[i]),delete this[i]);t.size>0&&(this._$Ep=t);}createRenderRoot(){const t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return S$1(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(true),this._$EO?.forEach(t=>t.hostConnected?.());}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.());}attributeChangedCallback(t,s,i){this._$AK(t,i);}_$ET(t,s){const i=this.constructor.elementProperties.get(t),e=this.constructor._$Eu(t,i);if(void 0!==e&&true===i.reflect){const h=(void 0!==i.converter?.toAttribute?i.converter:u$1).toAttribute(s,i.type);this._$Em=t,null==h?this.removeAttribute(e):this.setAttribute(e,h),this._$Em=null;}}_$AK(t,s){const i=this.constructor,e=i._$Eh.get(t);if(void 0!==e&&this._$Em!==e){const t=i.getPropertyOptions(e),h="function"==typeof t.converter?{fromAttribute:t.converter}:void 0!==t.converter?.fromAttribute?t.converter:u$1;this._$Em=e;const r=h.fromAttribute(s,t.type);this[e]=r??this._$Ej?.get(e)??r,this._$Em=null;}}requestUpdate(t,s,i,e=false,h){if(void 0!==t){const r=this.constructor;if(false===e&&(h=this[t]),i??=r.getPropertyOptions(t),!((i.hasChanged??f$1)(h,s)||i.useDefault&&i.reflect&&h===this._$Ej?.get(t)&&!this.hasAttribute(r._$Eu(t,i))))return;this.C(t,s,i);} false===this.isUpdatePending&&(this._$ES=this._$EP());}C(t,s,{useDefault:i,reflect:e,wrapped:h},r){i&&!(this._$Ej??=new Map).has(t)&&(this._$Ej.set(t,r??s??this[t]),true!==h||void 0!==r)||(this._$AL.has(t)||(this.hasUpdated||i||(s=void 0),this._$AL.set(t,s)),true===e&&this._$Em!==t&&(this._$Eq??=new Set).add(t));}async _$EP(){this.isUpdatePending=true;try{await this._$ES;}catch(t){Promise.reject(t);}const t=this.scheduleUpdate();return null!=t&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(const[t,s]of this._$Ep)this[t]=s;this._$Ep=void 0;}const t=this.constructor.elementProperties;if(t.size>0)for(const[s,i]of t){const{wrapped:t}=i,e=this[s];true!==t||this._$AL.has(s)||void 0===e||this.C(s,void 0,i,e);}}let t=false;const s=this._$AL;try{t=this.shouldUpdate(s),t?(this.willUpdate(s),this._$EO?.forEach(t=>t.hostUpdate?.()),this.update(s)):this._$EM();}catch(s){throw t=false,this._$EM(),s}t&&this._$AE(s);}willUpdate(t){}_$AE(t){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=true,this.firstUpdated(t)),this.updated(t);}_$EM(){this._$AL=new Map,this.isUpdatePending=false;}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return  true}update(t){this._$Eq&&=this._$Eq.forEach(t=>this._$ET(t,this[t])),this._$EM();}updated(t){}firstUpdated(t){}};y$1.elementStyles=[],y$1.shadowRootOptions={mode:"open"},y$1[d$1("elementProperties")]=new Map,y$1[d$1("finalized")]=new Map,p$2?.({ReactiveElement:y$1}),(a$1.reactiveElementVersions??=[]).push("2.1.2");
 
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const t=globalThis,i$1=t=>t,s$1=t.trustedTypes,e=s$1?s$1.createPolicy("lit-html",{createHTML:t=>t}):void 0,h="$lit$",o$1=`lit$${Math.random().toFixed(9).slice(2)}$`,n="?"+o$1,r=`<${n}>`,l=document,c=()=>l.createComment(""),a=t=>null===t||"object"!=typeof t&&"function"!=typeof t,u=Array.isArray,d=t=>u(t)||"function"==typeof t?.[Symbol.iterator],f="[ \t\n\f\r]",v=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,_=/-->/g,m=/>/g,p=RegExp(`>|${f}(?:([^\\s"'>=/]+)(${f}*=${f}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,"g"),g=/'/g,$=/"/g,y=/^(?:script|style|textarea|title)$/i,x=t=>(i,...s)=>({_$litType$:t,strings:i,values:s}),b=x(1),E=Symbol.for("lit-noChange"),A=Symbol.for("lit-nothing"),C=new WeakMap,P=l.createTreeWalker(l,129);function V(t,i){if(!u(t)||!t.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==e?e.createHTML(i):i}const N=(t,i)=>{const s=t.length-1,e=[];let n,l=2===i?"<svg>":3===i?"<math>":"",c=v;for(let i=0;i<s;i++){const s=t[i];let a,u,d=-1,f=0;for(;f<s.length&&(c.lastIndex=f,u=c.exec(s),null!==u);)f=c.lastIndex,c===v?"!--"===u[1]?c=_:void 0!==u[1]?c=m:void 0!==u[2]?(y.test(u[2])&&(n=RegExp("</"+u[2],"g")),c=p):void 0!==u[3]&&(c=p):c===p?">"===u[0]?(c=n??v,d=-1):void 0===u[1]?d=-2:(d=c.lastIndex-u[2].length,a=u[1],c=void 0===u[3]?p:'"'===u[3]?$:g):c===$||c===g?c=p:c===_||c===m?c=v:(c=p,n=void 0);const x=c===p&&t[i+1].startsWith("/>")?" ":"";l+=c===v?s+r:d>=0?(e.push(a),s.slice(0,d)+h+s.slice(d)+o$1+x):s+o$1+(-2===d?i:x);}return [V(t,l+(t[s]||"<?>")+(2===i?"</svg>":3===i?"</math>":"")),e]};class S{constructor({strings:t,_$litType$:i},e){let r;this.parts=[];let l=0,a=0;const u=t.length-1,d=this.parts,[f,v]=N(t,i);if(this.el=S.createElement(f,e),P.currentNode=this.el.content,2===i||3===i){const t=this.el.content.firstChild;t.replaceWith(...t.childNodes);}for(;null!==(r=P.nextNode())&&d.length<u;){if(1===r.nodeType){if(r.hasAttributes())for(const t of r.getAttributeNames())if(t.endsWith(h)){const i=v[a++],s=r.getAttribute(t).split(o$1),e=/([.?@])?(.*)/.exec(i);d.push({type:1,index:l,name:e[2],strings:s,ctor:"."===e[1]?I:"?"===e[1]?L:"@"===e[1]?z:H}),r.removeAttribute(t);}else t.startsWith(o$1)&&(d.push({type:6,index:l}),r.removeAttribute(t));if(y.test(r.tagName)){const t=r.textContent.split(o$1),i=t.length-1;if(i>0){r.textContent=s$1?s$1.emptyScript:"";for(let s=0;s<i;s++)r.append(t[s],c()),P.nextNode(),d.push({type:2,index:++l});r.append(t[i],c());}}}else if(8===r.nodeType)if(r.data===n)d.push({type:2,index:l});else {let t=-1;for(;-1!==(t=r.data.indexOf(o$1,t+1));)d.push({type:7,index:l}),t+=o$1.length-1;}l++;}}static createElement(t,i){const s=l.createElement("template");return s.innerHTML=t,s}}function M(t,i,s=t,e){if(i===E)return i;let h=void 0!==e?s._$Co?.[e]:s._$Cl;const o=a(i)?void 0:i._$litDirective$;return h?.constructor!==o&&(h?._$AO?.(false),void 0===o?h=void 0:(h=new o(t),h._$AT(t,s,e)),void 0!==e?(s._$Co??=[])[e]=h:s._$Cl=h),void 0!==h&&(i=M(t,h._$AS(t,i.values),h,e)),i}class R{constructor(t,i){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=i;}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){const{el:{content:i},parts:s}=this._$AD,e=(t?.creationScope??l).importNode(i,true);P.currentNode=e;let h=P.nextNode(),o=0,n=0,r=s[0];for(;void 0!==r;){if(o===r.index){let i;2===r.type?i=new k(h,h.nextSibling,this,t):1===r.type?i=new r.ctor(h,r.name,r.strings,this,t):6===r.type&&(i=new Z(h,this,t)),this._$AV.push(i),r=s[++n];}o!==r?.index&&(h=P.nextNode(),o++);}return P.currentNode=l,e}p(t){let i=0;for(const s of this._$AV) void 0!==s&&(void 0!==s.strings?(s._$AI(t,s,i),i+=s.strings.length-2):s._$AI(t[i])),i++;}}class k{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,i,s,e){this.type=2,this._$AH=A,this._$AN=void 0,this._$AA=t,this._$AB=i,this._$AM=s,this.options=e,this._$Cv=e?.isConnected??true;}get parentNode(){let t=this._$AA.parentNode;const i=this._$AM;return void 0!==i&&11===t?.nodeType&&(t=i.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,i=this){t=M(this,t,i),a(t)?t===A||null==t||""===t?(this._$AH!==A&&this._$AR(),this._$AH=A):t!==this._$AH&&t!==E&&this._(t):void 0!==t._$litType$?this.$(t):void 0!==t.nodeType?this.T(t):d(t)?this.k(t):this._(t);}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t));}_(t){this._$AH!==A&&a(this._$AH)?this._$AA.nextSibling.data=t:this.T(l.createTextNode(t)),this._$AH=t;}$(t){const{values:i,_$litType$:s}=t,e="number"==typeof s?this._$AC(t):(void 0===s.el&&(s.el=S.createElement(V(s.h,s.h[0]),this.options)),s);if(this._$AH?._$AD===e)this._$AH.p(i);else {const t=new R(e,this),s=t.u(this.options);t.p(i),this.T(s),this._$AH=t;}}_$AC(t){let i=C.get(t.strings);return void 0===i&&C.set(t.strings,i=new S(t)),i}k(t){u(this._$AH)||(this._$AH=[],this._$AR());const i=this._$AH;let s,e=0;for(const h of t)e===i.length?i.push(s=new k(this.O(c()),this.O(c()),this,this.options)):s=i[e],s._$AI(h),e++;e<i.length&&(this._$AR(s&&s._$AB.nextSibling,e),i.length=e);}_$AR(t=this._$AA.nextSibling,s){for(this._$AP?.(false,true,s);t!==this._$AB;){const s=i$1(t).nextSibling;i$1(t).remove(),t=s;}}setConnected(t){ void 0===this._$AM&&(this._$Cv=t,this._$AP?.(t));}}class H{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,i,s,e,h){this.type=1,this._$AH=A,this._$AN=void 0,this.element=t,this.name=i,this._$AM=e,this.options=h,s.length>2||""!==s[0]||""!==s[1]?(this._$AH=Array(s.length-1).fill(new String),this.strings=s):this._$AH=A;}_$AI(t,i=this,s,e){const h=this.strings;let o=false;if(void 0===h)t=M(this,t,i,0),o=!a(t)||t!==this._$AH&&t!==E,o&&(this._$AH=t);else {const e=t;let n,r;for(t=h[0],n=0;n<h.length-1;n++)r=M(this,e[s+n],i,n),r===E&&(r=this._$AH[n]),o||=!a(r)||r!==this._$AH[n],r===A?t=A:t!==A&&(t+=(r??"")+h[n+1]),this._$AH[n]=r;}o&&!e&&this.j(t);}j(t){t===A?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"");}}class I extends H{constructor(){super(...arguments),this.type=3;}j(t){this.element[this.name]=t===A?void 0:t;}}class L extends H{constructor(){super(...arguments),this.type=4;}j(t){this.element.toggleAttribute(this.name,!!t&&t!==A);}}class z extends H{constructor(t,i,s,e,h){super(t,i,s,e,h),this.type=5;}_$AI(t,i=this){if((t=M(this,t,i,0)??A)===E)return;const s=this._$AH,e=t===A&&s!==A||t.capture!==s.capture||t.once!==s.once||t.passive!==s.passive,h=t!==A&&(s===A||e);e&&this.element.removeEventListener(this.name,this,s),h&&this.element.addEventListener(this.name,this,t),this._$AH=t;}handleEvent(t){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t);}}class Z{constructor(t,i,s){this.element=t,this.type=6,this._$AN=void 0,this._$AM=i,this.options=s;}get _$AU(){return this._$AM._$AU}_$AI(t){M(this,t);}}const B=t.litHtmlPolyfillSupport;B?.(S,k),(t.litHtmlVersions??=[]).push("3.3.3");const D=(t,i,s)=>{const e=s?.renderBefore??i;let h=e._$litPart$;if(void 0===h){const t=s?.renderBefore??null;e._$litPart$=h=new k(i.insertBefore(c(),t),t,void 0,s??{});}return h._$AI(t),h};
+const t$1=globalThis,i$2=t=>t,s$1=t$1.trustedTypes,e$1=s$1?s$1.createPolicy("lit-html",{createHTML:t=>t}):void 0,h="$lit$",o$1=`lit$${Math.random().toFixed(9).slice(2)}$`,n="?"+o$1,r$1=`<${n}>`,l$1=document,c=()=>l$1.createComment(""),a=t=>null===t||"object"!=typeof t&&"function"!=typeof t,u=Array.isArray,d=t=>u(t)||"function"==typeof t?.[Symbol.iterator],f="[ \t\n\f\r]",v=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,_=/-->/g,m$1=/>/g,p$1=RegExp(`>|${f}(?:([^\\s"'>=/]+)(${f}*=${f}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,"g"),g=/'/g,$=/"/g,y=/^(?:script|style|textarea|title)$/i,x=t=>(i,...s)=>({_$litType$:t,strings:i,values:s}),b=x(1),E=Symbol.for("lit-noChange"),A=Symbol.for("lit-nothing"),C=new WeakMap,P=l$1.createTreeWalker(l$1,129);function V(t,i){if(!u(t)||!t.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==e$1?e$1.createHTML(i):i}const N=(t,i)=>{const s=t.length-1,e=[];let n,l=2===i?"<svg>":3===i?"<math>":"",c=v;for(let i=0;i<s;i++){const s=t[i];let a,u,d=-1,f=0;for(;f<s.length&&(c.lastIndex=f,u=c.exec(s),null!==u);)f=c.lastIndex,c===v?"!--"===u[1]?c=_:void 0!==u[1]?c=m$1:void 0!==u[2]?(y.test(u[2])&&(n=RegExp("</"+u[2],"g")),c=p$1):void 0!==u[3]&&(c=p$1):c===p$1?">"===u[0]?(c=n??v,d=-1):void 0===u[1]?d=-2:(d=c.lastIndex-u[2].length,a=u[1],c=void 0===u[3]?p$1:'"'===u[3]?$:g):c===$||c===g?c=p$1:c===_||c===m$1?c=v:(c=p$1,n=void 0);const x=c===p$1&&t[i+1].startsWith("/>")?" ":"";l+=c===v?s+r$1:d>=0?(e.push(a),s.slice(0,d)+h+s.slice(d)+o$1+x):s+o$1+(-2===d?i:x);}return [V(t,l+(t[s]||"<?>")+(2===i?"</svg>":3===i?"</math>":"")),e]};class S{constructor({strings:t,_$litType$:i},e){let r;this.parts=[];let l=0,a=0;const u=t.length-1,d=this.parts,[f,v]=N(t,i);if(this.el=S.createElement(f,e),P.currentNode=this.el.content,2===i||3===i){const t=this.el.content.firstChild;t.replaceWith(...t.childNodes);}for(;null!==(r=P.nextNode())&&d.length<u;){if(1===r.nodeType){if(r.hasAttributes())for(const t of r.getAttributeNames())if(t.endsWith(h)){const i=v[a++],s=r.getAttribute(t).split(o$1),e=/([.?@])?(.*)/.exec(i);d.push({type:1,index:l,name:e[2],strings:s,ctor:"."===e[1]?I:"?"===e[1]?L:"@"===e[1]?z:H}),r.removeAttribute(t);}else t.startsWith(o$1)&&(d.push({type:6,index:l}),r.removeAttribute(t));if(y.test(r.tagName)){const t=r.textContent.split(o$1),i=t.length-1;if(i>0){r.textContent=s$1?s$1.emptyScript:"";for(let s=0;s<i;s++)r.append(t[s],c()),P.nextNode(),d.push({type:2,index:++l});r.append(t[i],c());}}}else if(8===r.nodeType)if(r.data===n)d.push({type:2,index:l});else {let t=-1;for(;-1!==(t=r.data.indexOf(o$1,t+1));)d.push({type:7,index:l}),t+=o$1.length-1;}l++;}}static createElement(t,i){const s=l$1.createElement("template");return s.innerHTML=t,s}}function M(t,i,s=t,e){if(i===E)return i;let h=void 0!==e?s._$Co?.[e]:s._$Cl;const o=a(i)?void 0:i._$litDirective$;return h?.constructor!==o&&(h?._$AO?.(false),void 0===o?h=void 0:(h=new o(t),h._$AT(t,s,e)),void 0!==e?(s._$Co??=[])[e]=h:s._$Cl=h),void 0!==h&&(i=M(t,h._$AS(t,i.values),h,e)),i}class R{constructor(t,i){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=i;}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){const{el:{content:i},parts:s}=this._$AD,e=(t?.creationScope??l$1).importNode(i,true);P.currentNode=e;let h=P.nextNode(),o=0,n=0,r=s[0];for(;void 0!==r;){if(o===r.index){let i;2===r.type?i=new k(h,h.nextSibling,this,t):1===r.type?i=new r.ctor(h,r.name,r.strings,this,t):6===r.type&&(i=new Z(h,this,t)),this._$AV.push(i),r=s[++n];}o!==r?.index&&(h=P.nextNode(),o++);}return P.currentNode=l$1,e}p(t){let i=0;for(const s of this._$AV) void 0!==s&&(void 0!==s.strings?(s._$AI(t,s,i),i+=s.strings.length-2):s._$AI(t[i])),i++;}}class k{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,i,s,e){this.type=2,this._$AH=A,this._$AN=void 0,this._$AA=t,this._$AB=i,this._$AM=s,this.options=e,this._$Cv=e?.isConnected??true;}get parentNode(){let t=this._$AA.parentNode;const i=this._$AM;return void 0!==i&&11===t?.nodeType&&(t=i.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,i=this){t=M(this,t,i),a(t)?t===A||null==t||""===t?(this._$AH!==A&&this._$AR(),this._$AH=A):t!==this._$AH&&t!==E&&this._(t):void 0!==t._$litType$?this.$(t):void 0!==t.nodeType?this.T(t):d(t)?this.k(t):this._(t);}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t));}_(t){this._$AH!==A&&a(this._$AH)?this._$AA.nextSibling.data=t:this.T(l$1.createTextNode(t)),this._$AH=t;}$(t){const{values:i,_$litType$:s}=t,e="number"==typeof s?this._$AC(t):(void 0===s.el&&(s.el=S.createElement(V(s.h,s.h[0]),this.options)),s);if(this._$AH?._$AD===e)this._$AH.p(i);else {const t=new R(e,this),s=t.u(this.options);t.p(i),this.T(s),this._$AH=t;}}_$AC(t){let i=C.get(t.strings);return void 0===i&&C.set(t.strings,i=new S(t)),i}k(t){u(this._$AH)||(this._$AH=[],this._$AR());const i=this._$AH;let s,e=0;for(const h of t)e===i.length?i.push(s=new k(this.O(c()),this.O(c()),this,this.options)):s=i[e],s._$AI(h),e++;e<i.length&&(this._$AR(s&&s._$AB.nextSibling,e),i.length=e);}_$AR(t=this._$AA.nextSibling,s){for(this._$AP?.(false,true,s);t!==this._$AB;){const s=i$2(t).nextSibling;i$2(t).remove(),t=s;}}setConnected(t){ void 0===this._$AM&&(this._$Cv=t,this._$AP?.(t));}}class H{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,i,s,e,h){this.type=1,this._$AH=A,this._$AN=void 0,this.element=t,this.name=i,this._$AM=e,this.options=h,s.length>2||""!==s[0]||""!==s[1]?(this._$AH=Array(s.length-1).fill(new String),this.strings=s):this._$AH=A;}_$AI(t,i=this,s,e){const h=this.strings;let o=false;if(void 0===h)t=M(this,t,i,0),o=!a(t)||t!==this._$AH&&t!==E,o&&(this._$AH=t);else {const e=t;let n,r;for(t=h[0],n=0;n<h.length-1;n++)r=M(this,e[s+n],i,n),r===E&&(r=this._$AH[n]),o||=!a(r)||r!==this._$AH[n],r===A?t=A:t!==A&&(t+=(r??"")+h[n+1]),this._$AH[n]=r;}o&&!e&&this.j(t);}j(t){t===A?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"");}}class I extends H{constructor(){super(...arguments),this.type=3;}j(t){this.element[this.name]=t===A?void 0:t;}}class L extends H{constructor(){super(...arguments),this.type=4;}j(t){this.element.toggleAttribute(this.name,!!t&&t!==A);}}class z extends H{constructor(t,i,s,e,h){super(t,i,s,e,h),this.type=5;}_$AI(t,i=this){if((t=M(this,t,i,0)??A)===E)return;const s=this._$AH,e=t===A&&s!==A||t.capture!==s.capture||t.once!==s.once||t.passive!==s.passive,h=t!==A&&(s===A||e);e&&this.element.removeEventListener(this.name,this,s),h&&this.element.addEventListener(this.name,this,t),this._$AH=t;}handleEvent(t){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t);}}class Z{constructor(t,i,s){this.element=t,this.type=6,this._$AN=void 0,this._$AM=i,this.options=s;}get _$AU(){return this._$AM._$AU}_$AI(t){M(this,t);}}const B=t$1.litHtmlPolyfillSupport;B?.(S,k),(t$1.litHtmlVersions??=[]).push("3.3.3");const D=(t,i,s)=>{const e=s?.renderBefore??i;let h=e._$litPart$;if(void 0===h){const t=s?.renderBefore??null;e._$litPart$=h=new k(i.insertBefore(c(),t),t,void 0,s??{});}return h._$AI(t),h};
 
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */const s=globalThis;class i extends y$1{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0;}createRenderRoot(){const t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){const r=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=D(r,this.renderRoot,this.renderOptions);}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(true);}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(false);}render(){return E}}i._$litElement$=true,i["finalized"]=true,s.litElementHydrateSupport?.({LitElement:i});const o=s.litElementPolyfillSupport;o?.({LitElement:i});(s.litElementVersions??=[]).push("4.2.2");
+ */const s=globalThis;let i$1 = class i extends y$1{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0;}createRenderRoot(){const t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){const r=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=D(r,this.renderRoot,this.renderOptions);}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(true);}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(false);}render(){return E}};i$1._$litElement$=true,i$1["finalized"]=true,s.litElementHydrateSupport?.({LitElement:i$1});const o=s.litElementPolyfillSupport;o?.({LitElement:i$1});(s.litElementVersions??=[]).push("4.2.2");
+
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const t={ATTRIBUTE:1,PROPERTY:3,BOOLEAN_ATTRIBUTE:4},e=t=>(...e)=>({_$litDirective$:t,values:e});class i{constructor(t){}get _$AU(){return this._$AM._$AU}_$AT(t,e,i){this._$Ct=t,this._$AM=e,this._$Ci=i;}_$AS(t,e){return this.update(t,e)}update(t,e){return this.render(...e)}}
+
+/**
+ * @license
+ * Copyright 2020 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */const r=o=>void 0===o.strings,m={},p=(o,t=m)=>o._$AH=t;
+
+/**
+ * @license
+ * Copyright 2020 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */const l=e(class extends i{constructor(r$1){if(super(r$1),r$1.type!==t.PROPERTY&&r$1.type!==t.ATTRIBUTE&&r$1.type!==t.BOOLEAN_ATTRIBUTE)throw Error("The `live` directive is not allowed on child or event bindings");if(!r(r$1))throw Error("`live` bindings can only contain a single expression")}render(r){return r}update(i,[t$1]){if(t$1===E||t$1===A)return t$1;const o=i.element,l=i.name;if(i.type===t.PROPERTY){if(t$1===o[l])return E}else if(i.type===t.BOOLEAN_ATTRIBUTE){if(!!t$1===o.hasAttribute(l))return E}else if(i.type===t.ATTRIBUTE&&o.getAttribute(l)===t$1+"")return E;return p(i),t$1}});
 
 /*
  * Hatch Card
@@ -31,16 +50,18 @@ const t=globalThis,i$1=t=>t,s$1=t.trustedTypes,e=s$1?s$1.createPolicy("lit-html"
  *
  * Author: eyalgal
  * License: MIT
- * Version: 2.0.0
+ * Version: 2.1.0
  */
 
-const cardVersion = "2.0.0";
+const cardVersion = "2.1.0";
 console.info(`%c HATCH-CARD %c v${cardVersion} `, "color: white; background: #039be5; font-weight: 700;", "color: #039be5; background: white; font-weight: 700;");
 
 // Keys are normalized with soundKey(): lower case, without spaces, "_" or "-".
 const SOUND_ICON_MAP = {
     brownnoise: "mdi:sine-wave",
     whitenoise: "mdi:waveform",
+    pinknoise: "mdi:waveform",
+    stream: "mdi:water",
     ocean: "mdi:waves",
     thunderstorm: "mdi:weather-lightning",
     rain: "mdi:weather-rainy",
@@ -118,15 +139,46 @@ function formatSoundName(sound) {
         .join(" ");
 }
 
-// Sound options for a picker: plain sounds first, then one group per routine
-// type. Two sounds with the same readable name ("WhiteNoise" and
-// "White Noise") keep their id in brackets.
-function soundOptionGroups(sounds) {
-    const groups = [{ label: null, options: [] }, ...SOUND_GROUPS.map((g) => ({ label: g.label, prefix: g.prefix, options: [] }))];
-    for (const value of sounds) {
-        const group = soundGroup(value);
+// Where the card reads and sets sounds: a select / input_select in
+// sound_entity (the ESPHome Hatch firmware has one), else the media player's
+// sound modes (Hatch Rest), else its sources (other speakers).
+function soundSourceFor(config, hass) {
+    const states = hass?.states || {};
+    if (config?.sound_entity) {
+        const st = states[config.sound_entity];
+        if (!st) return null;
+        const current = st.state === 'unknown' || st.state === 'unavailable' ? null : st.state;
+        return { kind: 'select', entityId: config.sound_entity, domain: config.sound_entity.split('.')[0], options: Array.isArray(st.attributes?.options) ? st.attributes.options : [], current, readable: false };
+    }
+    const media = states[config?.media_player_entity];
+    if (!media) return null;
+    const modes = media.attributes?.sound_mode_list;
+    if (Array.isArray(modes) && modes.length) {
+        return { kind: 'sound_mode', options: modes, current: media.attributes.sound_mode ?? null, readable: true };
+    }
+    const sources = media.attributes?.source_list;
+    if (Array.isArray(sources) && sources.length) {
+        return { kind: 'source', options: sources, current: media.attributes.source ?? null, readable: false };
+    }
+    return null;
+}
+
+// Hatch's sound modes are CamelCase ids; selects and sources already read well.
+function soundDisplayName(source, value) {
+    if (isNoSound(value)) return 'No sound';
+    return source?.readable ? formatSoundName(value) : String(value);
+}
+
+// Sound options for a picker: plain sounds first, then one group per Hatch
+// routine type. Two sounds with the same name ("WhiteNoise" and "White Noise")
+// keep their id in brackets.
+function soundOptionGroups(source, values) {
+    const groups = [{ label: null, options: [] }];
+    if (source?.readable) groups.push(...SOUND_GROUPS.map((g) => ({ label: g.label, prefix: g.prefix, options: [] })));
+    for (const value of values) {
+        const group = source?.readable ? soundGroup(value) : null;
         const target = group ? groups.find((g) => g.prefix === group.prefix) : groups[0];
-        target.options.push({ value, label: isNoSound(value) ? 'No sound' : formatSoundName(value) });
+        target.options.push({ value, label: soundDisplayName(source, value) });
     }
     for (const group of groups) {
         const seen = new Set();
@@ -139,6 +191,7 @@ function soundOptionGroups(sounds) {
 }
 
 const DEFAULT_TIMER_PRESETS = [15, 30, 60, 120];
+const DEFAULT_CONTROLS_ORDER = ['brightness', 'effect', 'clock_brightness', 'volume_slider', 'volume_presets', 'sound', 'scenes', 'timer', 'time', 'toddler_lock'];
 const DEFAULT_TIMER_STEP = 5;
 const TIMER_END_ACTIONS = ["turn_off_light", "stop_sound", "set_light_color", "set_volume"];
 const TIMER_METADATA_SOURCE = "hatch-card";
@@ -294,7 +347,7 @@ function parseColorInput(input) {
     return null;
 }
 
-class HatchCard extends i {
+class HatchCard extends i$1 {
     static get properties() {
         return {
             hass: {},
@@ -353,6 +406,8 @@ class HatchCard extends i {
             show_sound_control: false,
             show_brightness_control: false,
             show_brightness_when_off: false,
+            show_effect_control: false,
+            sound_entity: null,
             show_timer: false,
             timer_source: "auto",
             timer_entity: null,
@@ -383,17 +438,7 @@ class HatchCard extends i {
             timer_presets: DEFAULT_TIMER_PRESETS,
             scenes: [],
             scenes_per_row: 4,
-            controls_order: [
-                'brightness',
-                'clock_brightness',
-                'volume_slider',
-                'volume_presets',
-                'sound',
-                'scenes',
-                'timer',
-                'time',
-                'toddler_lock'
-            ],
+            controls_order: DEFAULT_CONTROLS_ORDER,
             ...config,
         };
 
@@ -414,11 +459,32 @@ class HatchCard extends i {
         return document.createElement("hatch-card-editor");
     }
 
-    static getStubConfig() {
-        return {
-            type: "custom:hatch-card",
-            media_player_entity: "",
-        };
+    // The card picker's preview: a Hatch (or the first speaker) with the
+    // light and sound select on the same device.
+    static getStubConfig(hass) {
+        const config = { type: "custom:hatch-card", media_player_entity: "" };
+        const states = hass?.states || {};
+        const entities = hass?.entities || {};
+        const players = Object.keys(states).filter((id) => id.startsWith("media_player.")).sort();
+        if (!players.length) return config;
+        const isHatch = (id) => /hatch/i.test(entities[id]?.platform || "") || /hatch/i.test(id);
+        const media = players.find(isHatch)
+            || players.find((id) => Array.isArray(states[id].attributes?.sound_mode_list))
+            || players[0];
+        config.media_player_entity = media;
+        const deviceId = entities[media]?.device_id;
+        if (!deviceId) return config;
+        const onDevice = (domain) => Object.keys(entities)
+            .filter((id) => id.startsWith(`${domain}.`) && entities[id].device_id === deviceId && states[id])
+            .sort();
+        const lights = onDevice("light");
+        const light = lights.find((id) => !/clock|display/i.test(id)) || lights[0];
+        if (light) config.light_entity = light;
+        if (!Array.isArray(states[media].attributes?.sound_mode_list)) {
+            const sound = onDevice("select").find((id) => /sound/i.test(id));
+            if (sound) config.sound_entity = sound;
+        }
+        return config;
     }
 
     connectedCallback() {
@@ -736,11 +802,11 @@ class HatchCard extends i {
 
         const volumeLevel = this._getVolumeLevel();
         const volumePercent = Math.round(volumeLevel * 100);
-        const soundMode = mediaState.attributes.sound_mode;
-        const soundIcon = getSoundIcon(soundMode);
+        const soundSource = soundSourceFor(this._config, this.hass);
+        const soundIcon = getSoundIcon(soundSource?.current);
         const placeholders = {
             volume: volumePercent,
-            sound: this._soundLabel(mediaState),
+            sound: this._soundLabel(mediaState, soundSource),
             favorite: mediaState.attributes.current_favorite_name || '',
             brightness: hasLight ? brightnessPercent : '',
         };
@@ -778,7 +844,8 @@ class HatchCard extends i {
                 case 'clock_brightness': return hasLight && this._config.show_clock_brightness;
                 case 'volume_slider': return this._config.show_volume_slider;
                 case 'volume_presets': return this._config.volume_presets && this._config.volume_presets.length > 0;
-                case 'sound': return this._config.show_sound_control && mediaState.attributes.sound_mode_list && mediaState.attributes.sound_mode_list.length > 0;
+                case 'sound': return this._config.show_sound_control && soundSource?.options.length > 0;
+                case 'effect': return this._effectVisible(lightState);
                 case 'scenes': return this._config.show_scenes;
                 case 'timer': return this._config.show_timer && !!this._timerMode();
                 case 'time': return this._config.show_time && !!this._config.time_entity;
@@ -802,7 +869,7 @@ class HatchCard extends i {
                     ? this._renderVerticalLayout(isOn, lightColor, secondaryInfo, activeIcon, volumePercent, name, showExpandButton)
                     : this._renderHorizontalLayout(isOn, lightColor, secondaryInfo, activeIcon, volumePercent, name, showExpandButton)
                 }
-                ${showExpandedControls ? this._renderExpandedControls(isOn, lightColor, brightness, volumeLevel, mediaState, hasLight) : ''}
+                ${showExpandedControls ? this._renderExpandedControls(isOn, lightColor, brightness, volumeLevel, mediaState, hasLight, soundSource, lightState) : ''}
                 </div>      
             </ha-card>
         `;
@@ -896,7 +963,7 @@ class HatchCard extends i {
         `;
     }
 
-    _renderExpandedControls(isOn, lightColor, brightness, volumeLevel, mediaState, hasLight) {
+    _renderExpandedControls(isOn, lightColor, brightness, volumeLevel, mediaState, hasLight, soundSource, lightState) {
         const showAlways = !this._config.show_expand_button;
         const controlsMap = {
             brightness: {
@@ -916,8 +983,12 @@ class HatchCard extends i {
                 render: () => this._renderVolumePresetsControl(volumeLevel, lightColor),
             },
             sound: {
-                is_visible: () => this._config.show_sound_control && mediaState.attributes.sound_mode_list && mediaState.attributes.sound_mode_list.length > 0,
-                render: () => this._renderSoundControl(mediaState),
+                is_visible: () => this._config.show_sound_control && soundSource?.options.length > 0,
+                render: () => this._renderSoundControl(soundSource),
+            },
+            effect: {
+                is_visible: () => this._effectVisible(lightState),
+                render: () => this._renderEffectControl(lightState),
             },
             scenes: {
                 is_visible: () => this._config.show_scenes && this._config.scenes && this._config.scenes.length > 0,
@@ -1043,33 +1114,40 @@ class HatchCard extends i {
         `;
     }
 
-    // The favorite's name when one is playing, else the readable sound name.
-    _soundLabel(mediaState) {
+    // The favorite's name when one is playing, else the sound's name.
+    _soundLabel(mediaState, source) {
         const favorite = mediaState.attributes.current_favorite_name;
         if (favorite) return favorite;
-        return formatSoundName(mediaState.attributes.sound_mode);
+        if (!source) return '';
+        return soundDisplayName(source, source.current);
     }
 
+    // An empty placeholder takes one separator next to it along ("Brown Noise
+    // · {favorite} · 25%" becomes "Brown Noise · 25%"), so no stray dots remain.
     _formatSecondaryInfo(template, values) {
         if (typeof template !== 'string' || template.trim() === '') return '';
-        return template
-            .replace(/\{(volume|sound|favorite|brightness)\}/g, (_, key) => String(values[key] ?? ''))
-            .trim();
+        const EMPTY = '\u0000';
+        const SEP = '\\s*[•·|,–—-]\\s*';
+        let text = template.replace(/\{(volume|sound|favorite|brightness)\}/g, (_, key) => {
+            const value = values[key];
+            return value === undefined || value === null || String(value) === '' ? EMPTY : String(value);
+        });
+        if (text.includes(EMPTY)) {
+            text = text
+                .replace(new RegExp(`(?:${SEP})?${EMPTY}(?:%)?`, 'g'), EMPTY)
+                .replace(new RegExp(`${EMPTY}+`, 'g'), EMPTY)
+                .replace(new RegExp(`^\\s*${EMPTY}(?:${SEP})?`), '')
+                .replace(new RegExp(`(?:${SEP})?${EMPTY}`, 'g'), '');
+        }
+        return text.replace(/\s{2,}/g, ' ').trim();
     }
 
-    _renderSoundSelect(mediaState) {
-        const soundListFromAttr = mediaState.attributes.sound_mode_list;
-        if (!soundListFromAttr || !Array.isArray(soundListFromAttr)) {
-            return this._renderWarning("'sound_mode_list' attribute not available.");
-        }
+    _renderSoundSelect(source) {
+        const selectedOption = source.current ?? 'NONE';
+        const values = [...source.options];
+        if (!values.includes(selectedOption)) values.unshift(selectedOption);
 
-        const selectedOption = mediaState.attributes.sound_mode || 'NONE';
-        const fullSoundList = [...soundListFromAttr];
-        if (!fullSoundList.includes(selectedOption)) {
-            fullSoundList.unshift(selectedOption);
-        }
-
-        const groups = soundOptionGroups(fullSoundList);
+        const groups = soundOptionGroups(source, values);
         const stop = (e) => e.stopPropagation();
         const renderOption = (it) => b`<option value="${it.value}" ?selected="${it.value === selectedOption}">${it.label}</option>`;
 
@@ -1078,7 +1156,8 @@ class HatchCard extends i {
                 <select
                     class="sound-select"
                     aria-label="Sound"
-                    @change="${this._handleSoundChange}"
+                    .value="${l(selectedOption)}"
+                    @change="${(e) => this._selectSound(source, e.target.value)}"
                     @mousedown="${stop}"
                     @click="${stop}"
                     @touchstart="${stop}"
@@ -1088,6 +1167,38 @@ class HatchCard extends i {
                         : group.options.map(renderOption))}
                 </select>
                 <ha-icon class="select-arrow" icon="mdi:menu-down"></ha-icon>
+            </div>
+        `;
+    }
+
+    _effectVisible(lightState) {
+        const effects = lightState?.attributes?.effect_list;
+        return !!this._config.show_effect_control && Array.isArray(effects) && effects.length > 0;
+    }
+
+    _renderEffectControl(lightState) {
+        const effects = lightState.attributes.effect_list;
+        const current = lightState.attributes.effect ?? '';
+        const values = current && !effects.includes(current) ? [current, ...effects] : effects;
+        const stop = (e) => e.stopPropagation();
+        return b`
+            <div class="control-row">
+                <ha-icon icon="mdi:creation"></ha-icon>
+                <div class="select-wrapper">
+                    <select
+                        class="sound-select"
+                        aria-label="Light effect"
+                        .value="${l(current)}"
+                        @change="${(e) => this._setEffect(e.target.value)}"
+                        @mousedown="${stop}"
+                        @click="${stop}"
+                        @touchstart="${stop}"
+                    >
+                        ${current ? '' : b`<option value="" selected disabled>Effect</option>`}
+                        ${values.map((effect) => b`<option value="${effect}" ?selected="${effect === current}">${effect}</option>`)}
+                    </select>
+                    <ha-icon class="select-arrow" icon="mdi:menu-down"></ha-icon>
+                </div>
             </div>
         `;
     }
@@ -1265,11 +1376,11 @@ class HatchCard extends i {
         `;
     }
 
-    _renderSoundControl(mediaState) {
+    _renderSoundControl(source) {
         return b`
             <div class="control-row">
                 <ha-icon icon="mdi:music-note"></ha-icon>
-                ${this._renderSoundSelect(mediaState)}
+                ${this._renderSoundSelect(source)}
             </div>
         `;
     }
@@ -1767,16 +1878,33 @@ class HatchCard extends i {
         });
     }
 
-    _handleSoundChange(e) {
-        const newSound = (e.detail && e.detail.value !== undefined) ? e.detail.value : e.target.value;
-        const mediaState = this.hass.states[this._config.media_player_entity];
-        if (newSound && newSound !== mediaState.attributes.sound_mode) {
-            this._vibrate();
-            this.hass.callService("media_player", "select_sound_mode", {
+    // force: scenes send the sound even when it is already selected, which
+    // starts playback on a stopped Hatch.
+    _selectSound(source, value, { force = false } = {}) {
+        if (!source || !value || (!force && value === source.current)) return;
+        this._vibrate();
+        if (source.kind === 'select') {
+            this.hass.callService(source.domain === 'input_select' ? 'input_select' : 'select', 'select_option', {
+                entity_id: source.entityId,
+                option: value,
+            });
+        } else if (source.kind === 'source') {
+            this.hass.callService('media_player', 'select_source', {
                 entity_id: this._config.media_player_entity,
-                sound_mode: newSound,
+                source: value,
+            });
+        } else {
+            this.hass.callService('media_player', 'select_sound_mode', {
+                entity_id: this._config.media_player_entity,
+                sound_mode: value,
             });
         }
+    }
+
+    _setEffect(effect) {
+        if (!effect || !this._config.light_entity) return;
+        this._vibrate();
+        this.hass.callService('light', 'turn_on', { entity_id: this._config.light_entity, effect });
     }
 
     _toggleToddlerLock() {
@@ -1868,8 +1996,7 @@ class HatchCard extends i {
     _timerIcon() {
         const isIcon = (v) => typeof v === 'string' && /^[\w-]+:[\w-]+$/.test(v);
         if (isIcon(this._userProvidedIcon)) return this._userProvidedIcon;
-        const media = this.hass.states[this._config.media_player_entity];
-        const soundIcon = getSoundIcon(media?.attributes?.sound_mode);
+        const soundIcon = getSoundIcon(soundSourceFor(this._config, this.hass)?.current);
         if (soundIcon) return soundIcon;
         return isIcon(this._config.icon) ? this._config.icon : null;
     }
@@ -2015,7 +2142,7 @@ class HatchCard extends i {
             this.hass.callService("media_player", "volume_set", { entity_id: this._config.media_player_entity, volume_level: 0 });
         } else {
             if (scene.sound_mode) {
-                this.hass.callService("media_player", "select_sound_mode", { entity_id: this._config.media_player_entity, sound_mode: scene.sound_mode });
+                this._selectSound(soundSourceFor(this._config, this.hass), scene.sound_mode, { force: true });
             }
             if (scene.volume !== undefined && scene.volume !== null && scene.volume !== '') {
                 const volume = parseFloat(scene.volume) / 100;
@@ -2042,8 +2169,8 @@ class HatchCard extends i {
         const lightState = c.light_entity ? this.hass?.states?.[c.light_entity] : null;
         const hasLight = !!lightState;
         const lightOn = hasLight && lightState.state === 'on';
-        const mediaState = c.media_player_entity ? this.hass?.states?.[c.media_player_entity] : null;
-        const soundModes = mediaState?.attributes?.sound_mode_list;
+        c.media_player_entity ? this.hass?.states?.[c.media_player_entity] : null;
+        const soundSource = soundSourceFor(c, this.hass);
         const controls = Array.isArray(c.controls_order) ? c.controls_order : [];
         let rows = 0;
         for (const key of controls) {
@@ -2062,7 +2189,10 @@ class HatchCard extends i {
                     enabled = Array.isArray(c.volume_presets) && c.volume_presets.length > 0;
                     break;
                 case 'sound':
-                    enabled = !!c.show_sound_control && Array.isArray(soundModes) && soundModes.length > 0;
+                    enabled = !!c.show_sound_control && soundSource?.options.length > 0;
+                    break;
+                case 'effect':
+                    enabled = hasLight && this._effectVisible(lightState);
                     break;
                 case 'scenes':
                     if (!!c.show_scenes && Array.isArray(c.scenes) && c.scenes.length > 0) {
@@ -2123,7 +2253,7 @@ class HatchCard extends i {
     }
 
     static get styles() {
-        return i$3`
+        return i$4`
             /*
              * Controls follow Home Assistant's theme tokens, mirroring the
              * built-in tile card features (ha-control-slider/button/select).
@@ -2362,9 +2492,15 @@ class HatchCard extends i {
                 padding-top: 0;
                 padding-bottom: 0;
             }
+            /* A vertical header fills three Sections grid rows (184px), so its
+               always-visible controls start on the fourth row, like horizontal
+               ones start on the second. */
+            .vertical-layout:has(.expanded-controls.always-visible) .content-wrapper.vertical {
+                min-height: 184px;
+            }
             .vertical-layout .expanded-controls.always-visible {
-                margin-top: 3px;
-                margin-bottom: 4px;
+                margin-top: 7px;
+                margin-bottom: 0;
                 padding: 0;
                 position: relative;
                 z-index: 1;
@@ -2702,7 +2838,7 @@ class HatchCard extends i {
     }
 }
 
-class HatchCardEditor extends i {
+class HatchCardEditor extends i$1 {
     static get properties() {
         return {
             hass: {},
@@ -2909,6 +3045,7 @@ class HatchCardEditor extends i {
             show_scenes: false,
             show_expand_button: false,
             show_brightness_when_off: false,
+            show_effect_control: false,
             haptic: true,
             volume_click_control: true,
             animation_duration: 250,
@@ -2924,9 +3061,7 @@ class HatchCardEditor extends i {
             show_time: false,
             show_battery_indicator: false,
             show_battery_percentage: true,
-            controls_order: [
-                'brightness', 'clock_brightness', 'volume_slider', 'volume_presets', 'sound', 'scenes', 'timer', 'time', 'toddler_lock'
-            ],
+            controls_order: DEFAULT_CONTROLS_ORDER,
         };
     }
 
@@ -3028,9 +3163,8 @@ class HatchCardEditor extends i {
         if (!this._config) return b`<div>No configuration</div>`;
 
         const hasLight = !!this._config.light_entity;
-        const currentMediaPlayer = this._config?.media_player_entity;
-        const baseSoundModes = currentMediaPlayer && this.hass.states[currentMediaPlayer] 
-            ? this.hass.states[currentMediaPlayer].attributes.sound_mode_list || [] : [];
+        const sceneSoundSource = soundSourceFor(this._config, this.hass);
+        const baseSoundModes = sceneSoundSource ? sceneSoundSource.options : [];
 
         const basicSchema = [
             {
@@ -3048,6 +3182,12 @@ class HatchCardEditor extends i {
                 name: "light_entity",
                 label: "Light Entity (Optional)",
                 selector: { entity: { domain: "light" } }
+            },
+            {
+                name: "sound_entity",
+                label: "Sound Entity (Optional)",
+                helper: "A select with the sounds, for speakers without sound modes, such as a Hatch on the ESPHome firmware.",
+                selector: { entity: { domain: ["select", "input_select"] } }
             },
             {
                 name: "icon",
@@ -3192,7 +3332,7 @@ class HatchCardEditor extends i {
         };
 
         const basicContent = b`
-            <div class="form-block" data-search-text="name media player entity light entity default icon user photo url">
+            <div class="form-block" data-search-text="name media player entity light entity sound entity select default icon user photo url">
                 ${this._form(basicSchema)}
             </div>
         `;
@@ -3203,7 +3343,7 @@ class HatchCardEditor extends i {
                 ...(hasLight ? { background_mode: this._config.background_mode || 'full' } : {}),
             })}
             ${this._tf({ id: 'secondary_info', label: 'Secondary Info (Optional)', value: this._config?.secondary_info !== undefined ? this._config.secondary_info : 'Volume {volume}%', helper: 'Placeholders: {volume}, {sound}, {favorite}, {brightness}' })}
-            ${this._tf({ id: 'controls_order', label: 'Expanded Controls Order (Optional)', value: (this._config?.controls_order || ['brightness', 'clock_brightness', 'volume_slider', 'volume_presets', 'sound', 'scenes', 'timer', 'time', 'toddler_lock']).join(', '), helper: 'Comma-separated list of control keys.' })}
+            ${this._tf({ id: 'controls_order', label: 'Expanded Controls Order (Optional)', value: (this._config?.controls_order || DEFAULT_CONTROLS_ORDER).join(', '), helper: 'Comma-separated list of control keys.' })}
         `;
 
         const controlsContent = b`
@@ -3215,6 +3355,7 @@ class HatchCardEditor extends i {
                 ${hasLight ? b`
                     <label class="switch-wrapper"><ha-switch id="show_brightness_control" .checked="${this._config?.show_brightness_control === true}" @change="${this._valueChanged}"></ha-switch><div class="switch-label"><span>Show Brightness Control</span></div></label>
                     <label class="switch-wrapper"><ha-switch id="show_brightness_when_off" .checked="${this._config?.show_brightness_when_off === true}" @change="${this._valueChanged}"></ha-switch><div class="switch-label"><span>Show Brightness When Off</span></div></label>
+                    <label class="switch-wrapper"><ha-switch id="show_effect_control" .checked="${this._config?.show_effect_control === true}" @change="${this._valueChanged}"></ha-switch><div class="switch-label"><span>Show Effect Control</span><div class="switch-description">For lights that have effects</div></div></label>
                 ` : ''}
                 <label class="switch-wrapper"><ha-switch id="show_timer" .checked="${this._config?.show_timer === true}" @change="${this._valueChanged}"></ha-switch><div class="switch-label"><span>Show Timer Control</span></div></label>
                 <label class="switch-wrapper"><ha-switch id="show_scenes" .checked="${this._config?.show_scenes === true}" @change="${this._valueChanged}"></ha-switch><div class="switch-label"><span>Show Scene Control</span></div></label>
@@ -3327,7 +3468,7 @@ class HatchCardEditor extends i {
                                             <ha-form
                                                 .hass=${this.hass}
                                                 .data=${{ sound_mode: scene.sound_mode || '' }}
-                                                .schema=${[{ name: 'sound_mode', label: 'Sound', selector: { select: { mode: 'dropdown', options: sceneSoundModes.map((m) => ({ value: m, label: soundGroup(m) ? `${soundGroup(m).label}: ${formatSoundName(m)}` : formatSoundName(m) })) } } }]}
+                                                .schema=${[{ name: 'sound_mode', label: 'Sound', selector: { select: { mode: 'dropdown', options: sceneSoundModes.map((m) => ({ value: m, label: sceneSoundSource?.readable && soundGroup(m) ? `${soundGroup(m).label}: ${formatSoundName(m)}` : soundDisplayName(sceneSoundSource, m) })) } } }]}
                                                 .computeLabel=${(field) => field.label}
                                                 @value-changed=${(e) => this._setSceneValue(index, 'sound_mode', e.detail?.value?.sound_mode || null)}
                                             ></ha-form>
@@ -3361,7 +3502,7 @@ class HatchCardEditor extends i {
     }
 
     static get styles() {
-        return i$3`
+        return i$4`
             .card-config { display: flex; flex-direction: column; gap: 8px; }
             .editor-toolbar { padding: 4px 0 8px; }
             .editor-search { width: 100%; }

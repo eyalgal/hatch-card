@@ -53,13 +53,14 @@ Entities:
 Layout and text:
 - `layout`: `horizontal` (default) or `vertical`.
 - `background_mode`: `full` (default), `volume`, `none`.
-- `secondary_info` (`Volume {volume}%`): placeholders `{volume}`, `{sound}` (readable sound name, or the playing favorite's name), `{favorite}` (`current_favorite_name`), `{brightness}`. An empty placeholder drops out with its separator. `''` hides it.
-- `controls_order`: any of `brightness`, `effect`, `clock_brightness`, `volume_slider`, `volume_presets`, `sound`, `scenes`, `timer`, `time`, `toddler_lock`.
+- `secondary_info` (`Volume {volume}%`): placeholders `{volume}`, `{sound}` (readable sound name, or the playing favorite's name), `{favorite}` (`current_favorite_name`), `{brightness}`, `{next_schedule}` and `{turns_off}` (ESPHome firmware). An empty placeholder drops out with its separator. `''` hides it.
+- `controls_order`: any of `brightness`, `effect`, `clock_brightness`, `volume_slider`, `volume_presets`, `sound`, `favorites`, `scenes`, `timer`, `schedule`, `time`, `toddler_lock`.
 - `show_expand_button` (false): hide the controls behind a button.
 
 Controls (all false unless noted):
 - `show_volume_buttons` (true), `show_volume_slider`, `volume_presets` (list of 0–1), `volume_step` (0.01), `volume_click_control` (true).
 - `show_sound_control`, `show_brightness_control`, `show_brightness_when_off`, `show_effect_control` (lights with effects).
+- ESPHome firmware (redi2001/hatch-rest-esphome) only: `show_schedule` (next schedule with Skip, Start now and Edit; Edit opens a dialog that edits the schedules on the Hatch; a schedule keeps its own copy of what it plays, so choosing a favorite copies it), `show_favorites` (the touch-ring favorites as buttons; hold one, or the edit button, to rename it, change its light, effect and volume, move, add or delete favorites), `esphome_device` (the ESPHome node name in `esphome.<node>_hatch_request`, only when the card can't find it). The card finds the firmware's entities (Next Schedule, Next Schedule Name, Turns Off, Current Favorite, Alarm Snooze, Start/Skip Next Schedule) on the media player's device, and calls the response-only actions `esphome.<node>_hatch_items` and `esphome.<node>_hatch_request`.
 - `show_scenes`, `scenes`, `scenes_per_row` (4). A scene has `name`, `icon`, and either `entity_id` (a `scene.*` or `script.*`) or manual `color`, `brightness`, `sound_mode`, `volume`, `turn_off_light`, `turn_off_media`, `transition`.
 - `show_time` with `time_entity` (an `input_datetime` with time only) and `time_name`.
 - `show_toddler_lock` with `toddler_lock_entity`; `show_clock_brightness` with `clock_brightness_entity`; `show_battery_indicator` with `battery_level_entity`, `charging_status_entity`, `show_battery_percentage` (true).
@@ -67,7 +68,7 @@ Controls (all false unless noted):
 
 Timer:
 - `show_timer` (false): the timer row.
-- `timer_source`: `auto` (default), `integration`, `entity`. `auto` uses `timer_entity` when it is a valid `timer.*` helper, otherwise the Simple Timer Card integration.
+- `timer_source`: `auto` (default), `integration`, `entity`, `device`. `auto` uses `timer_entity` when it is a valid `timer.*` helper, otherwise the Simple Timer Card integration, otherwise the Hatch's own timer (ESPHome firmware). `device` has presets, − and + and Cancel, no pause and no end actions; it ends everything on the Hatch.
 - `timer_entity`: a `timer.*` helper. Not needed with the integration.
 - `timer_presets` ([15, 30, 60, 120], minutes); `timer_step` (5, minutes for the − and + buttons).
 - Integration only: `timer_end_actions`, a list of `turn_off_light`, `stop_sound`, `set_light_color`, `set_volume` (default `[turn_off_light, stop_sound]`; `[]` for none; `turn_off_both` is short for the first two). `timer_end_light_color` (`[r, g, b]`, `'r,g,b'` or a color name) and optional `timer_end_brightness` (1–100) for `set_light_color`; `timer_end_volume` (0–100) for `set_volume`.
@@ -80,7 +81,7 @@ Theming: CSS variables `--hatch-control-height`, `--hatch-control-border-radius`
 - `timer_end_actions` needs the Simple Timer Card integration (`simple-timer-card-integration`, domain `simple_timer_card`). With a `timer.*` helper, the card only starts and cancels the timer; act on it with an automation on `timer.finished`.
 - If both a valid `timer_entity` and the integration exist, `auto` uses the helper. Remove `timer_entity` or set `timer_source: integration` to use the integration.
 - `sound_mode` values in scenes are the raw names from the sound list (`BrownNoise`, `TimeForBed.CalmingMelody` on a Hatch; the option or source name otherwise), not the readable names the card shows.
-- A Hatch on the ESPHome firmware (redi2001/hatch-rest-esphome) needs `sound_entity: select.<hatch>_stock_sound` for sounds.
+- A Hatch on the ESPHome firmware (redi2001/hatch-rest-esphome) needs `sound_entity: select.<hatch>_stock_sound` for sounds. Its schedules and favorites are kept on the Hatch; `show_schedule` and `show_favorites` need a build with `hatch-plus-web.yaml` (the release image).
 - Hatch media players support `media_stop`, not `turn_off` or `media_pause`.
 - The integration's timers carry `metadata.source: hatch-card` and `metadata.media_player`. Automations can use them with the `simple_timer_card_timer` event.
 - Call HACS "Marketplace (fka HACS)".

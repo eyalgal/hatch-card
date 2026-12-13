@@ -14,7 +14,9 @@ with any media player.
 
 - `src/hatch-card.js`: the whole card, in one file.
   - Sound helpers (`soundSourceFor`, `formatSoundName`, `getSoundIcon`) at the top.
-  - `HatchCard`: the card.
+  - ESPHome Hatch firmware helpers (`findHatchFirmware`, `HF_*`, `hf*`) after the timer helpers.
+  - `HatchCard`: the card. Its `_hf*` methods are the ESPHome Hatch firmware's
+    schedules, favorites and timer.
   - `HatchCardEditor`: the visual editor.
 - `hatch-card.js`: the build output, which Marketplace serves. It is committed.
 - `tests/*.test.mjs`: `node:test` + jsdom tests against the built file.
@@ -48,7 +50,15 @@ that the committed build matches the source.
   `timer_source: auto`; otherwise the Simple Timer Card integration (the
   `sensor.*` with `simple_timer_card_api`). Its timers are found by
   `metadata.source: hatch-card` and `metadata.media_player`. Keep the card
-  working without the integration.
+  working without the integration. With neither, a Hatch on the ESPHome firmware uses its own
+  timer (`timer_source: device`).
+- **ESPHome Hatch firmware** ([redi2001/hatch-rest-esphome](https://github.com/redi2001/hatch-rest-esphome)):
+  schedules and favorites are kept on the Hatch. Read them with
+  `esphome.<node>_hatch_items` and change them with `esphome.<node>_hatch_request`
+  (both response-only: `callWS` with `return_response: true`). Requests follow
+  the firmware's `docs/requests.md`. Send the `rev` the edited item was read
+  with, and go back to the list on a 409. A save replaces the whole item, so
+  send back every field that was read.
 - **Sections grid:** each always-visible control row, and each line of scenes,
   is one grid row (56px, 8px gaps). `getGridOptions` and the CSS must agree.
 - **Editor:** use `ha-form` selectors, not `mwc-*` or raw `ha-select`

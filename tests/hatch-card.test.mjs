@@ -374,3 +374,352 @@ test("pickers follow changes made elsewhere after the user picked", async () => 
   }
   card.remove();
 });
+
+// A Hatch on the ESPHome firmware (redi2001/hatch-rest-esphome): its entities,
+// and the response-only actions hatch_items (the lists, in pieces) and
+// hatch_request (one request of the Hatch's page).
+const FW = {
+  mp: "media_player.nursery_hatch_speaker",
+  light: "light.nursery_hatch_night_light",
+  next: "sensor.nursery_hatch_next_schedule",
+  nextName: "sensor.nursery_hatch_next_schedule_name",
+  off: "sensor.nursery_hatch_turns_off",
+  fav: "sensor.nursery_hatch_current_favorite",
+  snooze: "sensor.nursery_hatch_alarm_snooze",
+  snoozed: "sensor.nursery_hatch_alarm_snoozed_for",
+  start: "button.nursery_hatch_start_next_schedule",
+  skip: "button.nursery_hatch_skip_next_schedule",
+};
+const LISTS = {
+  rev: 12,
+  room: 7,
+  ring: [
+    { used: true, name: "Brown noise", on: false, rgbw: [0, 0, 0, 255], b: 30, effect: "none", uri: "hatch-library:///Downloaded/RIOT_BrownNoise.wav", vol: 30, clock: 0, loop: true,
+      plan: { child_lock: false, wake_alarm: false, wait_if_playing: false, snooze_minutes: 0, timing: { end: 1, seconds: 1800, tap: 0, fade_seconds: 1 }, extra: [] } },
+    { used: true, name: "Bedtime", on: true, rgbw: [255, 60, 0, 0], b: 10, effect: "none", uri: "hatch-library:///Sleep_Sounds/Ocean.wav", vol: 25, clock: 0, loop: true },
+    { used: false },
+  ],
+  scheds: [
+    { i: 1, h: 19, m: 0, days: 127, minutes: 120, enabled: true, slot: 8, fade_in: 0, fade_out: 0, sound_in: 0, once: false, sunrise: false, skip: 0,
+      name: "Bedtime", on: true, rgbw: [255, 60, 0, 0], b: 10, effect: "none", uri: "hatch-library:///Sleep_Sounds/Ocean.wav", vol: 25, clock: 0, loop: true },
+    { i: 0, h: 6, m: 30, days: 62, minutes: 30, enabled: true, slot: 9, fade_in: 10, fade_out: 0, sound_in: 5, once: false, sunrise: true, skip: 0,
+      name: "Wake up", on: true, rgbw: [0, 255, 0, 0], b: 5, effect: "none", uri: "hatch-library:///Sleep_Sounds/Ocean.wav", vol: 20, clock: 0, loop: true,
+      plan: { child_lock: false, wake_alarm: true, wait_if_playing: false, snooze_minutes: 9, timing: { end: 0, seconds: 0, tap: 2, fade_seconds: 1 }, extra: [] } },
+  ],
+  sched_room: true,
+};
+
+function makeFirmwareCard(config = {}, { states = {}, companion = false, reply } = {}) {
+  const card = document.createElement("hatch-card");
+  card.setConfig({ media_player_entity: FW.mp, light_entity: FW.light, ...config });
+  const requests = [];
+  const calls = [];
+  const text = JSON.stringify(LISTS);
+  const entities = {};
+  for (const id of Object.values(FW)) entities[id] = { entity_id: id, device_id: "dev1", platform: "esphome" };
+  entities["sensor.other_next_schedule"] = { entity_id: "sensor.other_next_schedule", device_id: "dev2", platform: "esphome" };
+  card.hass = {
+    connection: { subscribeMessage: () => Promise.resolve(() => {}), addEventListener() {}, removeEventListener() {} },
+    locale: { language: "en", time_format: "12", time_zone: "local" },
+    entities,
+    devices: { dev1: { id: "dev1", name: "Nursery Hatch" } },
+    services: { esphome: { hatch_a1b2c3_hatch_items: {}, hatch_a1b2c3_hatch_request: {}, garage_door_open: {} } },
+    states: {
+      ...(companion ? { [LIST]: { state: "0", attributes: { simple_timer_card_api: 1 } } } : {}),
+      [FW.mp]: { state: "playing", attributes: { friendly_name: "Nursery Hatch Speaker", volume_level: 0.3, supported_features: 4127295 } },
+      [FW.light]: { state: "on", attributes: { friendly_name: "Nursery Hatch Night Light", brightness: 128, rgb_color: [255, 60, 0] } },
+      [FW.next]: { state: new Date(Date.now() + 3 * 3600e3 + 60e3).toISOString(), attributes: {} },
+      [FW.nextName]: { state: "Bedtime", attributes: {} },
+      [FW.off]: { state: "unknown", attributes: {} },
+      [FW.fav]: { state: "1", attributes: {} },
+      [FW.snooze]: { state: "0", attributes: {} },
+      [FW.snoozed]: { state: "0", attributes: {} },
+      [FW.start]: { state: "unknown", attributes: {} },
+      [FW.skip]: { state: "unknown", attributes: {} },
+      ...states,
+    },
+    callService: (...args) => { calls.push(args); return Promise.resolve({}); },
+    callWS: async (msg) => {
+      assert.equal(msg.type, "call_service");
+      assert.equal(msg.domain, "esphome");
+      assert.equal(msg.return_response, true);
+      if (msg.service === "hatch_a1b2c3_hatch_items") {
+        const offset = msg.service_data.offset;
+        if (offset === -1) return { response: { status: 200, rev: LISTS.rev, data: "", next: -1 } };
+        const piece = text.slice(offset, offset + 150);
+        const next = offset + 150 < text.length ? offset + 150 : -1;
+        return { response: { status: 200, rev: LISTS.rev, total: text.length, offset, next, data: piece } };
+      }
+      assert.equal(msg.service, "hatch_a1b2c3_hatch_request");
+      const body = JSON.parse(msg.service_data.body);
+      requests.push(body);
+      const answer = reply ? reply(body) : { status: 200, body: JSON.stringify({ ok: true, rev: 13 }) };
+      return { response: answer };
+    },
+  };
+  document.body.appendChild(card);
+  return { card, requests, calls };
+}
+
+const settle = async (card) => { for (let i = 0; i < 6; i++) { await flush(); await card.updateComplete; } };
+
+test("ESPHome Hatch: next schedule row, skip, start and placeholders", async () => {
+  const soon = new Date(Date.now() + 25 * 60e3 + 30e3).toISOString();
+  const { card, calls } = makeFirmwareCard(
+    { show_schedule: true, secondary_info: "{next_schedule} · {turns_off}" },
+    { states: { [FW.off]: { state: soon, attributes: {} } } },
+  );
+  await settle(card);
+  const row = card.shadowRoot.querySelector(".hf-schedule");
+  assert.ok(row, "the schedule row shows");
+  assert.equal(row.querySelector(".hf-schedule-title").textContent.trim(), "Bedtime");
+  assert.match(row.querySelector(".hf-schedule-sub").textContent, /in 3h 1m$/);
+  const sec = card.shadowRoot.querySelector(".secondary-info").textContent;
+  assert.match(sec, /^Bedtime \d{1,2}:\d{2}\s?[AP]M · \d{1,2}:\d{2}\s?[AP]M/, "{next_schedule} and {turns_off}");
+  const [skip, start, edit] = row.querySelectorAll("button");
+  assert.equal(skip.getAttribute("aria-label"), "Skip next time");
+  assert.equal(start.disabled, false, "due within six hours");
+  assert.equal(edit.getAttribute("aria-label"), "Edit schedules");
+  skip.click();
+  start.click();
+  assert.deepEqual(calls.slice(-2), [["button", "press", { entity_id: FW.skip }], ["button", "press", { entity_id: FW.start }]]);
+  assert.equal(card.getGridOptions().rows, 2, "the row takes a grid row");
+  card.hass = { ...card.hass, states: { ...card.hass.states, [FW.next]: { state: new Date(Date.now() + 8 * 3600e3).toISOString(), attributes: {} } } };
+  await card.updateComplete;
+  assert.equal(card.shadowRoot.querySelectorAll(".hf-schedule button")[1].disabled, true, "Start now only within six hours");
+  card.remove();
+});
+
+test("ESPHome Hatch: favorites row reads the ring in pieces and plays one", async () => {
+  const { card, requests } = makeFirmwareCard({ show_favorites: true });
+  await settle(card);
+  const chips = [...card.shadowRoot.querySelectorAll(".hf-chip")];
+  assert.deepEqual(chips.map((c) => c.textContent.trim()), ["Brown noise", "Bedtime"], "empty places are left out");
+  assert.ok(chips[1].classList.contains("active"), "Current Favorite is marked");
+  chips[0].click();
+  await flush();
+  assert.deepEqual(requests.at(-1), { op: "play", i: 0 });
+  card.remove();
+});
+
+test("ESPHome Hatch: the Hatch's own timer and Turns Off on the ring", async () => {
+  const { card, requests } = makeFirmwareCard({ show_timer: true });
+  await settle(card);
+  assert.equal(card._timerMode(), "device", "auto falls back to the Hatch's timer");
+  const presets = [...card.shadowRoot.querySelectorAll(".timer-buttons button")];
+  presets[0].click();
+  await flush();
+  assert.deepEqual(requests.at(-1), { op: "timer", minutes: 15 });
+  const end = new Date(Date.now() + 15 * 60e3).toISOString();
+  card.hass = { ...card.hass, states: { ...card.hass.states, [FW.off]: { state: end, attributes: {}, last_changed: new Date().toISOString() } } };
+  card._updateTimer();
+  await card.updateComplete;
+  assert.ok(card._timerPercent > 95, "a full ring for a timer just set");
+  assert.match(card.shadowRoot.querySelector(".secondary-info").textContent, /1[45]:\d\d/);
+  const labels = [...card.shadowRoot.querySelectorAll(".timer-buttons button")].map((b) => b.textContent.trim());
+  assert.deepEqual(labels, ["−5m", "+5m", "Cancel"], "no pause on the Hatch's timer");
+  card.shadowRoot.querySelectorAll(".timer-buttons button")[1].click();
+  card.shadowRoot.querySelectorAll(".timer-buttons button")[2].click();
+  await flush();
+  assert.deepEqual(requests.slice(-2), [{ op: "timer", minutes: 20 }, { op: "timer", minutes: 0 }]);
+  card.remove();
+
+  // With the integration as the timer, a schedule's end still shows on the ring, but it isn't the card's to cancel.
+  const { card: other } = makeFirmwareCard({ show_timer: true }, { companion: true, states: { [FW.off]: { state: end, attributes: {} } } });
+  await settle(other);
+  assert.equal(other._timerMode(), "integration");
+  assert.ok(other._timerPercent > 0, "Turns Off shows on the ring");
+  const otherLabels = [...other.shadowRoot.querySelectorAll(".timer-buttons button")].map((b) => b.textContent.trim());
+  assert.ok(!otherLabels.includes("Cancel"), "no Cancel for a schedule's end");
+  other.remove();
+});
+
+test("ESPHome Hatch: snooze and stop while a wake-up alarm is on", async () => {
+  const { card, requests } = makeFirmwareCard({ show_schedule: true }, { states: { [FW.snooze]: { state: "9", attributes: {} } } });
+  await settle(card);
+  const row = card.shadowRoot.querySelector(".hf-schedule");
+  assert.equal(row.querySelector(".hf-schedule-title").textContent.trim(), "Wake-up alarm");
+  const [snooze, stop] = row.querySelectorAll("button");
+  assert.equal(snooze.textContent.trim(), "Snooze 9m");
+  snooze.click();
+  stop.click();
+  await flush();
+  assert.deepEqual(requests.slice(-2), [{ op: "snooze" }, { op: "off" }]);
+  card.remove();
+});
+
+test("ESPHome Hatch: edit, skip, switch, add and delete schedules", async () => {
+  let conflict = false;
+  const { card, requests } = makeFirmwareCard({ show_schedule: true }, {
+    reply: (body) => (conflict && body.op === "sched_save"
+      ? { status: 409, body: JSON.stringify({ ok: false, error: "This changed on the Hatch; look again", rev: 14 }) }
+      : { status: 200, body: JSON.stringify({ ok: true, rev: 13 }) }),
+  });
+  await settle(card);
+  card.shadowRoot.querySelector('.hf-schedule button[aria-label="Edit schedules"]').click();
+  await settle(card);
+  const dialog = card.shadowRoot.querySelector("dialog.hf-dialog");
+  assert.ok(dialog && !dialog.closest("ha-card"), "the dialog is outside ha-card");
+  const times = [...dialog.querySelectorAll(".hf-sched-time")].map((e) => e.textContent.trim());
+  assert.deepEqual(times, ["6:30 AM", "7:00 PM"], "soonest in the day first");
+  assert.match(dialog.querySelector(".hf-sched-sub").textContent, /Wake up · Weekdays · 30m · Alarm/);
+
+  // Switch one off.
+  const sw = dialog.querySelectorAll("ha-switch")[1];
+  sw.checked = false;
+  sw.dispatchEvent(new Event("change"));
+  await settle(card);
+  assert.deepEqual(requests.at(-1), { op: "sched_on", i: 1, on: false, rev: 12 });
+
+  // Change the wake-up's time, days and volume, and skip its next start.
+  card.shadowRoot.querySelectorAll(".hf-sched-main")[0].click();
+  await card.updateComplete;
+  const form = () => card.shadowRoot.querySelector(".hf-form");
+  const time = form().querySelector('input[type="time"]');
+  time.value = "07:15";
+  time.dispatchEvent(new Event("change"));
+  await card.updateComplete;
+  form().querySelector('.hf-days button[aria-label="Saturday"]').click();
+  await card.updateComplete;
+  const volume = form().querySelector('input[aria-label="Volume"]');
+  volume.value = "15";
+  volume.dispatchEvent(new Event("input"));
+  await card.updateComplete;
+  const skipBox = [...form().querySelectorAll('input[type="checkbox"]')].at(-1);
+  skipBox.checked = true;
+  skipBox.dispatchEvent(new Event("change"));
+  await card.updateComplete;
+  [...form().querySelectorAll(".hf-actions button")].at(-1).click();
+  await settle(card);
+  const [save, skip] = requests.slice(-2);
+  assert.deepEqual(save, {
+    op: "sched_save", rev: 12, i: 0, name: "Wake up", h: 7, m: 15, days: 126, minutes: 30, enabled: true,
+    fade_in: 10, fade_out: 0, sound_in: 5, once: false, sunrise: true,
+    step: { on: true, effect: "none", uri: "hatch-library:///Sleep_Sounds/Ocean.wav", vol: 15, clock: 0, loop: true, rgbw: [0, 255, 0, 0], b: 5 },
+    plan: LISTS.scheds[1].plan,
+  }, "the whole schedule is sent back, with the alarm plan as it was");
+  assert.deepEqual(skip, { op: "sched_skip", i: 0, times: 1, rev: 13 }, "the skip uses the revision of the save");
+
+  // A schedule that already skips keeps skipping when its time changes.
+  card._hfEdit({ ...LISTS.scheds[0], skip: 1 });
+  await card.updateComplete;
+  const later = form().querySelector('input[type="time"]');
+  later.value = "19:30";
+  later.dispatchEvent(new Event("change"));
+  await card.updateComplete;
+  [...form().querySelectorAll(".hf-actions button")].at(-1).click();
+  await settle(card);
+  assert.deepEqual(requests.slice(-2).map((r) => r.op), ["sched_save", "sched_skip"], "the skip is set again");
+  assert.match(card.shadowRoot.querySelector(".hf-message").textContent, /Saved/);
+
+  // A new schedule plays the first favorite.
+  card.shadowRoot.querySelector(".hf-actions button").click();
+  await card.updateComplete;
+  [...form().querySelectorAll(".hf-actions button")].at(-1).click();
+  await settle(card);
+  const created = requests.at(-1);
+  assert.equal(created.op, "sched_save");
+  assert.equal(created.i, undefined, "no number for a new schedule");
+  assert.equal(created.name, "Brown noise");
+  assert.deepEqual(created.step, { on: false, effect: "none", uri: LISTS.ring[0].uri, vol: 30, clock: 0, loop: true });
+  assert.deepEqual(created.plan, LISTS.ring[0].plan);
+
+  // A conflict reloads the lists and goes back to them.
+  conflict = true;
+  card.shadowRoot.querySelectorAll(".hf-sched-main")[1].click();
+  await card.updateComplete;
+  [...form().querySelectorAll(".hf-actions button")].at(-1).click();
+  await settle(card);
+  assert.equal(form(), null, "back to the list");
+  assert.match(card.shadowRoot.querySelector(".hf-message.error").textContent, /changed on the Hatch/);
+  conflict = false;
+
+  // A form sends the revision it was opened with.
+  card.shadowRoot.querySelectorAll(".hf-sched-main")[1].click();
+  await card.updateComplete;
+  card._hfLists = { ...card._hfLists, rev: 99 };
+  await card.updateComplete;
+
+  // Delete takes two taps.
+  const del = () => form().querySelector(".hf-actions .danger");
+  del().click();
+  await card.updateComplete;
+  assert.equal(del().textContent.trim(), "Tap again to delete");
+  assert.notEqual(requests.at(-1).op, "sched_delete");
+  del().click();
+  await settle(card);
+  assert.deepEqual(requests.at(-1), { op: "sched_delete", i: 1, rev: 12 });
+  card.remove();
+});
+
+test("ESPHome Hatch: edit, move, add and delete favorites; play a schedule now", async () => {
+  const { card, requests } = makeFirmwareCard({ show_favorites: true, show_schedule: true });
+  await settle(card);
+
+  // Play a schedule now from the list.
+  card.shadowRoot.querySelector('.hf-schedule button[aria-label="Edit schedules"]').click();
+  await settle(card);
+  card.shadowRoot.querySelector('dialog button[aria-label="Play Wake up now"]').click();
+  await flush();
+  assert.deepEqual(requests.at(-1), { op: "play_sched", i: 0 });
+  card._closeScheduleDialog();
+  await card.updateComplete;
+
+  // Right-click (or hold) a favorite to edit it.
+  card.shadowRoot.querySelectorAll(".hf-chip")[0].dispatchEvent(new Event("contextmenu", { cancelable: true }));
+  await settle(card);
+  const form = () => card.shadowRoot.querySelector("dialog .hf-form");
+  assert.equal(card.shadowRoot.querySelector("dialog .hf-title").textContent.trim(), "Edit favorite");
+  assert.match(form().textContent, /Sound: Brown Noise/, "a readable sound name from the file");
+  const name = form().querySelector("input.hf-input");
+  name.value = "Brown noise soft";
+  name.dispatchEvent(new Event("input"));
+  await card.updateComplete;
+  const light = form().querySelector('input[type="checkbox"]');
+  light.checked = true;
+  light.dispatchEvent(new Event("change"));
+  await card.updateComplete;
+  const effect = form().querySelector('select[aria-label="Light effect"]');
+  effect.value = "candle";
+  effect.dispatchEvent(new Event("change"));
+  await card.updateComplete;
+  [...form().querySelectorAll(".hf-actions button")].at(-1).click();
+  await settle(card);
+  const { wake_alarm, wait_if_playing, snooze_minutes, ...plan } = LISTS.ring[0].plan;
+  assert.deepEqual(requests.at(-1), {
+    op: "ring_save", rev: 12, i: 0, name: "Brown noise soft",
+    step: { on: true, effect: "candle", uri: LISTS.ring[0].uri, vol: 30, clock: 0, loop: true, rgbw: [0, 0, 0, 255], b: 30 },
+    plan,
+  }, "the whole favorite, its plan without the alarm fields");
+
+  // The Favorites tab: move one up.
+  const list = () => card.shadowRoot.querySelector("dialog");
+  assert.equal(list().querySelector('.hf-tabs [aria-selected="true"]').textContent.trim(), "Favorites");
+  list().querySelector('button[aria-label="Move Bedtime up"]').click();
+  await settle(card);
+  assert.deepEqual(requests.at(-1), { op: "ring_move", i: 1, to: 0, rev: 12 });
+
+  // A new favorite, a copy of Bedtime.
+  list().querySelector(".hf-actions button").click();
+  await card.updateComplete;
+  const from = form().querySelector("select.hf-input");
+  from.value = "1";
+  from.dispatchEvent(new Event("change"));
+  await card.updateComplete;
+  [...form().querySelectorAll(".hf-actions button")].at(-1).click();
+  await settle(card);
+  assert.deepEqual(requests.at(-1), {
+    op: "ring_save", rev: 12, name: "Night light",
+    step: { on: true, effect: "none", uri: LISTS.ring[1].uri, vol: 25, clock: 0, loop: true, rgbw: [255, 60, 0, 0], b: 10 },
+  });
+
+  // Delete takes two taps.
+  list().querySelectorAll(".hf-sched-main")[1].click();
+  await card.updateComplete;
+  form().querySelector(".danger").click();
+  await card.updateComplete;
+  form().querySelector(".danger").click();
+  await settle(card);
+  assert.deepEqual(requests.at(-1), { op: "ring_delete", i: 1, rev: 12 });
+  card.remove();
+});

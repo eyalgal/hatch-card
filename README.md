@@ -35,6 +35,11 @@ lock, clock brightness and battery.
   speaker's sources, or with a `select` such as the
   [ESPHome Hatch firmware](https://github.com/redi2001/hatch-rest-esphome)'s
   sound list. Lights with effects get an effect picker.
+* **Schedules and favorites on the Hatch (v2.1).** With the
+  [ESPHome Hatch firmware](https://github.com/redi2001/hatch-rest-esphome),
+  the card shows the next schedule (skip it, start it now, or edit the
+  schedules), plays and edits the touch-ring favorites, and can use the
+  Hatch's own timer, which ends even if Home Assistant is down.
 * **Ready for Home Assistant 2026.12.** The editor works without the `mwc`
   components Home Assistant removed, and has a new Timer section. On a
   Sections dashboard, every control and every line of scenes takes one grid
@@ -65,8 +70,8 @@ lock, clock brightness and battery.
   Hatch devices that the [Hatch integration](https://github.com/dahlb/ha_hatch)
   supports, such as the Rest, Rest Mini and Restore.
 * **Hatch Rest on the [ESPHome firmware](https://github.com/redi2001/hatch-rest-esphome)**,
-  with no cloud: set `sound_entity` to its sound list. See
-  [Sounds](CONFIGURATION.md#sounds).
+  with no cloud: set `sound_entity` to its sound list, and show its schedules
+  and favorites. See [A Hatch on the ESPHome firmware](CONFIGURATION.md#a-hatch-on-the-esphome-firmware).
 * **Any media player.** The light is optional. Without one, the card is a
   speaker remote with volume, sounds (its sources) and scenes.
 * **Any light.** Brightness, colors, effects and scenes work with any `light`

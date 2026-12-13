@@ -475,7 +475,7 @@ test("ESPHome Hatch: next schedule row, skip, start and placeholders", async () 
   assert.equal(row.querySelector(".hf-schedule-title").textContent.trim(), "Bedtime");
   assert.match(row.querySelector(".hf-schedule-sub").textContent, /in 3h 1m$/);
   const sec = card.shadowRoot.querySelector(".secondary-info").textContent;
-  assert.match(sec, /^Bedtime \d{1,2}:\d{2}\s?[AP]M · \d{1,2}:\d{2}\s?[AP]M/, "{next_schedule} and {turns_off}");
+  assert.match(sec, /^Bedtime (tomorrow )?\d{1,2}:\d{2}\s?[AP]M · (tomorrow )?\d{1,2}:\d{2}\s?[AP]M/, "{next_schedule} and {turns_off}, with tomorrow after midnight");
   const [skip, start, edit] = row.querySelectorAll("button");
   assert.equal(skip.getAttribute("aria-label"), "Skip next time");
   assert.equal(start.disabled, false, "due within six hours");

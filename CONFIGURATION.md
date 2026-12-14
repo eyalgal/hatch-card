@@ -253,7 +253,7 @@ secondary_info: '{next_schedule}'
 
 `show_favorites` adds one row with the touch ring's favorites. Tap one to start it on the Hatch. The one that is on is filled in. With many favorites, the row scrolls sideways.
 
-Hold a favorite (or right-click it) to edit it, or use the edit button at the end of the row. The **Favorites** tab lists them all:
+Hold a favorite (or right-click it) to edit it. The **Favorites** tab of the dialog lists them all:
 
 - rename one, and change its light (on or off, color, brightness, effect) and volume;
 - move one up the touch ring;

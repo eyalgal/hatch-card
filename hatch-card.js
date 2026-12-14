@@ -2011,10 +2011,6 @@ class HatchCard extends i$1 {
             <div class="control-row hf-favorites">
                 <ha-icon icon="mdi:star-outline"></ha-icon>
                 <div class="hf-chips">${body}</div>
-                <button class="action-button icon-button hf-optional" title="Edit favorites" aria-label="Edit favorites"
-                    style="--control-color: ${lightColor}" @click="${() => this._openScheduleDialog('favorites')}">
-                    <ha-icon icon="mdi:pencil"></ha-icon>
-                </button>
             </div>
         `;
     }
@@ -4021,7 +4017,7 @@ class HatchCard extends i$1 {
             .expanded-controls { container-type: inline-size; }
             /* Narrow cards keep Edit; Skip and Start now are in the dialog. */
             @container (max-width: 300px) {
-                .hf-schedule .hf-optional, .hf-favorites .hf-optional { display: none; }
+                .hf-schedule .hf-optional { display: none; }
             }
             .hf-favorites .hf-chip { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
             .hf-tabs {

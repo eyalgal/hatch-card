@@ -3982,8 +3982,9 @@ class HatchCard extends i$1 {
                 -webkit-overflow-scrolling: touch;
             }
             .hf-chips::-webkit-scrollbar { display: none; }
+            /* Chips share the row like the other buttons; when they don't fit, the row scrolls. */
             .action-button.hf-chip {
-                flex: 0 0 auto;
+                flex: 1 0 auto;
                 min-width: 72px;
                 white-space: nowrap;
             }
@@ -4165,6 +4166,18 @@ class HatchCard extends i$1 {
                 color-scheme: light dark;
             }
             .hf-input:focus-visible { outline: 2px solid var(--_focus-color); }
+            select.hf-input {
+                -webkit-appearance: none;
+                appearance: none;
+                padding-right: 40px;
+                cursor: pointer;
+                background-image:
+                    linear-gradient(45deg, transparent 50%, var(--secondary-text-color) 50%),
+                    linear-gradient(135deg, var(--secondary-text-color) 50%, transparent 50%);
+                background-position: calc(100% - 21px) 50%, calc(100% - 16px) 50%;
+                background-size: 5px 5px;
+                background-repeat: no-repeat;
+            }
             .hf-input option { background-color: var(--card-background-color, #fff); color: var(--primary-text-color); }
             .hf-days {
                 display: grid;

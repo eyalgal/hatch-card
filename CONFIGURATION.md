@@ -4,7 +4,9 @@ Every option of [Hatch Card](README.md). The visual editor covers all of them.
 
 - [Options](#options)
 - [Secondary info](#secondary-info)
+- [Sounds](#sounds)
 - [Timer](#timer)
+- [A Hatch on the ESPHome firmware](#a-hatch-on-the-esphome-firmware)
 - [Time Selector](#time-selector-v150)
 - [Scene Configuration](#scene-configuration)
 - [Use Cases & Examples](#use-cases--examples)
@@ -18,29 +20,34 @@ Every option of [Hatch Card](README.md). The visual editor covers all of them.
 | `type`                     | `string`  | **Required**        | `custom:hatch-card`                                                                            |
 | `media_player_entity`      | `string`  | **Required**        | The entity ID of your media player.                                                            |
 | `light_entity`             | `string`  | `null`              | The entity ID of your light. Optional.                                                         |
+| `sound_entity`             | `string`  | `null`              | A `select` or `input_select` with the sounds. See [Sounds](#sounds).                           |
 | `name`                     | `string`  | Entity Name         | A custom name for the card.                                                                    |
 | `icon`                     | `string`  | `mdi:speaker`       | A custom icon. If not set, it uses a dynamic, sound-specific icon.                             |
 | `user_photo`               | `string`  | `null`              | A URL to a photo to use instead of an icon.                                                    |
 | `layout`                   | `string`  | `horizontal`        | Card layout. Can be `horizontal` or `vertical`.                                                |
 | `background_mode`          | `string`  | `full`              | Card background style: `full` (color fill), `volume` (fill based on volume), or `none`.        |
-| `secondary_info`           | `string`  | `Volume {volume}%`  | Custom text. Placeholders: `{volume}`, `{sound}`, `{favorite}`, `{brightness}`. Set to `''` to hide. See [Secondary info](#secondary-info). |
-| `controls_order`           | `array`   | `[...]`             | A list to re-order expanded controls (includes `volume_slider`).                               |
+| `secondary_info`           | `string`  | `Volume {volume}%`  | Custom text. Placeholders: `{volume}`, `{sound}`, `{favorite}`, `{brightness}`, `{next_schedule}`, `{turns_off}`. Set to `''` to hide. See [Secondary info](#secondary-info). |
+| `controls_order`           | `array`   | `[...]`             | The order of the expanded controls: `brightness`, `effect`, `clock_brightness`, `volume_slider`, `volume_presets`, `sound`, `favorites`, `scenes`, `timer`, `schedule`, `time`, `toddler_lock`. A control missing from your list doesn't show. |
 | `show_volume_buttons`      | `boolean` | `true`              | Show the volume up/down buttons.                                                               |
 | `show_volume_slider`       | `boolean` | `false`             | Show a volume slider in the expanded controls.                                                 |
 | `show_expand_button`       | `boolean` | `false`             | If `true`, additional controls are hidden behind an expand button.                             |
-| `show_sound_control`       | `boolean` | `false`             | Show the sound-mode dropdown in the expanded view.                                             |
+| `show_sound_control`       | `boolean` | `false`             | Show the sound picker in the expanded view. See [Sounds](#sounds).                             |
 | `show_brightness_control`  | `boolean` | `false`             | Show the brightness slider in the expanded view.                                               |
 | `show_brightness_when_off` | `boolean` | `false`             | Show the brightness slider even when the light is off.                                         |
+| `show_effect_control`      | `boolean` | `false`             | Show a light effect picker, for lights that have effects.                                      |
 | `show_timer`               | `boolean` | `false`             | Show the sleep timer row in the expanded view. See [Timer](#timer).                            |
-| `timer_source`             | `string`  | `auto`              | `auto`, `integration` ([Simple Timer Card integration](https://github.com/eyalgal/simple-timer-card-integration)) or `entity` (a `timer.*` helper). |
+| `timer_source`             | `string`  | `auto`              | `auto`, `integration` ([Simple Timer Card integration](https://github.com/eyalgal/simple-timer-card-integration)), `entity` (a `timer.*` helper) or `device` (the Hatch's own timer, [ESPHome firmware](#a-hatch-on-the-esphome-firmware)). |
 | `timer_entity`             | `string`  | `null`              | A `timer.*` helper. Optional with the integration.                                             |
 | `timer_presets`            | `array`   | `[15, 30, 60, 120]` | Timer presets in minutes.                                                                      |
-| `timer_step`               | `number`  | `5`                 | Minutes the − and + buttons remove or add (integration only).                                  |
+| `timer_step`               | `number`  | `5`                 | Minutes the − and + buttons remove or add (integration and `device`).                          |
 | `timer_end_actions`        | `array`   | `[turn_off_light, stop_sound]` | What happens when the timer ends (integration only). See [When the timer ends](#when-the-timer-ends). |
 | `timer_end_light_color`    | `array`   | `null`              | Color for `set_light_color`: `[r, g, b]`, `'r,g,b'` or a color name.                           |
 | `timer_end_brightness`     | `number`  | `null`              | Brightness (1–100) for `set_light_color`. Optional.                                            |
 | `timer_end_volume`         | `number`  | `null`              | Volume (0–100) for `set_volume`.                                                               |
 | `show_scenes`              | `boolean` | `false`             | Show the scene buttons in the expanded view.                                                   |
+| `show_schedule`            | `boolean` | `false`             | Show the Hatch's next schedule, with Skip, Start now and Edit. [ESPHome firmware](#a-hatch-on-the-esphome-firmware) only. |
+| `show_favorites`           | `boolean` | `false`             | Show the Hatch's touch-ring favorites as buttons. [ESPHome firmware](#a-hatch-on-the-esphome-firmware) only. |
+| `esphome_device`           | `string`  | `null`              | The Hatch's ESPHome name, as in its actions (`hatch_a1b2c3` in `esphome.hatch_a1b2c3_hatch_request`). Only needed when the card can't tell your Hatches apart. |
 | `show_toddler_lock`        | `boolean` | `false`             | Show the toddler-lock toggle (requires `toddler_lock_entity`).                                 |
 | `show_clock_brightness`    | `boolean` | `false`             | Show the clock-brightness slider (requires `clock_brightness_entity`).                         |
 | `show_time`                | `boolean` | `false`             | Show a time selector for an `input_datetime` helper (requires `time_entity`).                   |
@@ -69,14 +76,38 @@ Every option of [Hatch Card](README.md). The visual editor covers all of them.
 | Placeholder | Shows |
 | :-- | :-- |
 | `{volume}` | The volume, 0–100. |
-| `{sound}` | The sound, with a readable name: "Brown Noise", not "BrownNoise", and "Bedtime Birdcalls", not "TimeForBed.BedtimeBirdCalls". When a Hatch favorite is playing, its name. |
+| `{sound}` | The sound. Hatch sounds get a readable name: "Brown Noise", not "BrownNoise", and "Bedtime Birdcalls", not "TimeForBed.BedtimeBirdCalls". When a Hatch favorite is playing, its name. |
 | `{favorite}` | The name of the Hatch favorite that is playing (`current_favorite_name`), or nothing. |
 | `{brightness}` | The light brightness, 0–100. |
+| `{next_schedule}` | The Hatch's next schedule: "Bedtime 7:00 PM", "Wake up tomorrow 6:30 AM". [ESPHome firmware](#a-hatch-on-the-esphome-firmware) only. |
+| `{turns_off}` | When what is on turns off: "9:30 PM". [ESPHome firmware](#a-hatch-on-the-esphome-firmware) only. |
+
+An empty placeholder drops out with the separator next to it: with no favorite playing, `{sound} · {favorite} · {volume}%` shows `Brown Noise · 35%`.
 
 While a timer runs, the time left is added at the end.
 
 ```yaml
 secondary_info: '{sound} • {volume}%'
+```
+
+---
+
+## Sounds
+
+The sound picker, `{sound}`, the sound icon and a scene's `sound_mode` all use the same list. The card takes it from the first of these that exists:
+
+1. **`sound_entity`**: a `select` or `input_select`. A Hatch on the [ESPHome Hatch firmware](https://github.com/redi2001/hatch-rest-esphome) has one, named *Stock Sound*.
+2. **The media player's sound modes** (`sound_mode_list`), as the [Hatch integration](https://github.com/dahlb/ha_hatch) has. Hatch's bedtime and wake-up routines get their own groups.
+3. **The media player's sources** (`source_list`), as many speakers have: inputs, radio stations or playlists.
+
+```yaml
+# A Hatch on the ESPHome firmware
+type: custom:hatch-card
+media_player_entity: media_player.hatch_a1b2c3_speaker
+light_entity: light.hatch_a1b2c3_night_light
+sound_entity: select.hatch_a1b2c3_stock_sound
+show_sound_control: true
+show_effect_control: true
 ```
 
 ---
@@ -189,7 +220,7 @@ actions:
 
 ### Which one the card uses
 
-With `timer_source: auto` (the default), a `timer.*` helper in `timer_entity` wins, so existing automations keep working. Without one, the card uses the integration. Set `timer_source: integration` or `timer_source: entity` to choose.
+With `timer_source: auto` (the default), a `timer.*` helper in `timer_entity` wins, so existing automations keep working. Without one, the card uses the integration. Without the integration, a Hatch on the [ESPHome firmware](#a-hatch-on-the-esphome-firmware) uses its own timer. Set `timer_source` to `integration`, `entity` or `device` to choose.
 
 If `timer_entity` isn't a `timer.*` helper, the card ignores it, logs a warning in the browser console, and the editor explains why.
 
@@ -198,6 +229,74 @@ If `timer_entity` isn't a `timer.*` helper, the card ignores it, logs a warning 
 - **`timer_entity: timer.*`** keeps working. To move to the integration, remove `timer_entity` (or set `timer_source: integration`), and replace your `timer.finished` automation with `timer_end_actions`.
 - **`timer_entity: input_text.*`, `timer_action_turn_off_light` and `timer_action_light_color`** have done nothing since v1.3.0. Remove them, or open the card editor and save. Use `timer_end_actions` with the integration instead, then delete the `input_text` helper.
 - **`sync_hatch_timer`** is removed. It called a Hatch timer action that the Hatch integration doesn't have.
+
+---
+
+## A Hatch on the ESPHome firmware
+
+The [ESPHome Hatch firmware](https://github.com/redi2001/hatch-rest-esphome) keeps the favorites (the touch ring) and the schedules on the Hatch, so they run without Home Assistant or Wi-Fi. The card shows them and changes them. It needs a build with the Hatch's page (`hatch-plus-web.yaml`, in the release image).
+
+The card finds the Hatch's entities and actions on its own, from the device of `media_player_entity`. With more than one Hatch, if the card can't tell them apart, set `esphome_device`.
+
+```yaml
+type: custom:hatch-card
+media_player_entity: media_player.hatch_a1b2c3_speaker
+light_entity: light.hatch_a1b2c3_night_light
+sound_entity: select.hatch_a1b2c3_stock_sound
+show_favorites: true
+show_schedule: true
+show_timer: true
+secondary_info: '{next_schedule}'
+```
+
+### Favorites
+
+`show_favorites` adds one row with the touch ring's favorites. Tap one to start it on the Hatch. The one that is on is filled in. With many favorites, the row scrolls sideways.
+
+Hold a favorite (or right-click it) to edit it. The **Favorites** tab of the dialog lists them all:
+
+- rename one, and change its light (on or off, color, brightness, effect) and volume;
+- move one up the touch ring;
+- play one;
+- add a new one: a light only, or a copy of another favorite;
+- delete one (it asks for a second tap).
+
+A favorite's sound, and routines with several steps, are set on the Hatch's own page. The card keeps them as they are when you save.
+
+### Next schedule
+
+`show_schedule` adds a row with the next schedule and when it starts, with three buttons:
+
+- **Skip**: leaves out its next start, once.
+- **Start now**: starts it now; it ends when it would have. Only for a schedule due within six hours, and never a wake-up alarm.
+- **Edit**: opens the schedules.
+
+On a narrow card the row keeps Edit; Skip and Start now are at the top of the schedules.
+
+While a wake-up alarm is on, the row shows **Snooze** and **Stop** instead.
+
+### Schedules
+
+Edit opens a list of the Hatch's schedules. Switch each one on or off, play one now, or tap it to change:
+
+- its name, start time, days and how long it lasts;
+- what it plays: keep it, or take a favorite's light and sound. A schedule keeps its own copy, so a later change to the favorite doesn't change the schedule;
+- the light (on or off, color, brightness, effect) and the volume;
+- skip the next start.
+
+**New schedule** adds one; it starts with the first favorite. **Delete** asks for a second tap. **Wake-up alarms** has Pause and Resume.
+
+Fades, sunrise colors, routines with several steps and the alarm's snooze length are set on the Hatch's own page. The card keeps them as they are when you save.
+
+If the schedules or favorites changed on the Hatch while you were editing, the card doesn't save. It reads them again and goes back to the list, so you can check and edit again.
+
+### The Hatch's own timer
+
+`timer_source: device` uses the Hatch's own timer. It turns everything off when it ends, even if Home Assistant or the Wi-Fi is down. The timer row has the presets, − and + and Cancel. There is no pause, and `timer_end_actions` don't apply.
+
+### Turns Off on the icon
+
+When something on the Hatch is set to end (a schedule's length, a favorite's own time, or the Hatch's timer), the ring on the icon and the time left show it, even if the card didn't start it. The timer row doesn't offer Cancel for it.
 
 ---
 
@@ -263,7 +362,7 @@ The `scenes` option takes a list of scene objects. Each object can define its ow
 | `turn_off_media` | `boolean` | Set to `true` to turn the media player off.                                                      |
 | `color`          | `string`  | Set the light color by name (`'red'`) or RGB (`'255,0,0'`).                                      |
 | `brightness`     | `number`  | Set the light brightness from 1–100.                                                             |
-| `sound_mode`     | `string`  | The sound to play, as the media player names it (example: `'WhiteNoise'`).                       |
+| `sound_mode`     | `string`  | The sound to play, from the card's [sound list](#sounds), as it is named there (example: `'WhiteNoise'` on a Hatch). |
 | `volume`         | `number`  | Set the volume from 0–100.                                                                       |
 
 ## Use Cases & Examples

@@ -3,26 +3,45 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const t$1=globalThis,e$2=t$1.ShadowRoot&&(void 0===t$1.ShadyCSS||t$1.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,s$2=Symbol(),o$3=new WeakMap;let n$2 = class n{constructor(t,e,o){if(this._$cssResult$=true,o!==s$2)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e;}get styleSheet(){let t=this.o;const s=this.t;if(e$2&&void 0===t){const e=void 0!==s&&1===s.length;e&&(t=o$3.get(s)),void 0===t&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),e&&o$3.set(s,t));}return t}toString(){return this.cssText}};const r$2=t=>new n$2("string"==typeof t?t:t+"",void 0,s$2),i$3=(t,...e)=>{const o=1===t.length?t[0]:e.reduce((e,s,o)=>e+(t=>{if(true===t._$cssResult$)return t.cssText;if("number"==typeof t)return t;throw Error("Value passed to 'css' function must be a 'css' function result: "+t+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(s)+t[o+1],t[0]);return new n$2(o,t,s$2)},S$1=(s,o)=>{if(e$2)s.adoptedStyleSheets=o.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(const e of o){const o=document.createElement("style"),n=t$1.litNonce;void 0!==n&&o.setAttribute("nonce",n),o.textContent=e.cssText,s.appendChild(o);}},c$2=e$2?t=>t:t=>t instanceof CSSStyleSheet?(t=>{let e="";for(const s of t.cssRules)e+=s.cssText;return r$2(e)})(t):t;
+const t$2=globalThis,e$3=t$2.ShadowRoot&&(void 0===t$2.ShadyCSS||t$2.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,s$2=Symbol(),o$3=new WeakMap;let n$2 = class n{constructor(t,e,o){if(this._$cssResult$=true,o!==s$2)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e;}get styleSheet(){let t=this.o;const s=this.t;if(e$3&&void 0===t){const e=void 0!==s&&1===s.length;e&&(t=o$3.get(s)),void 0===t&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),e&&o$3.set(s,t));}return t}toString(){return this.cssText}};const r$3=t=>new n$2("string"==typeof t?t:t+"",void 0,s$2),i$4=(t,...e)=>{const o=1===t.length?t[0]:e.reduce((e,s,o)=>e+(t=>{if(true===t._$cssResult$)return t.cssText;if("number"==typeof t)return t;throw Error("Value passed to 'css' function must be a 'css' function result: "+t+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(s)+t[o+1],t[0]);return new n$2(o,t,s$2)},S$1=(s,o)=>{if(e$3)s.adoptedStyleSheets=o.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(const e of o){const o=document.createElement("style"),n=t$2.litNonce;void 0!==n&&o.setAttribute("nonce",n),o.textContent=e.cssText,s.appendChild(o);}},c$2=e$3?t=>t:t=>t instanceof CSSStyleSheet?(t=>{let e="";for(const s of t.cssRules)e+=s.cssText;return r$3(e)})(t):t;
 
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */const{is:i$2,defineProperty:e$1,getOwnPropertyDescriptor:h$1,getOwnPropertyNames:r$1,getOwnPropertySymbols:o$2,getPrototypeOf:n$1}=Object,a$1=globalThis,c$1=a$1.trustedTypes,l$1=c$1?c$1.emptyScript:"",p$1=a$1.reactiveElementPolyfillSupport,d$1=(t,s)=>t,u$1={toAttribute(t,s){switch(s){case Boolean:t=t?l$1:null;break;case Object:case Array:t=null==t?t:JSON.stringify(t);}return t},fromAttribute(t,s){let i=t;switch(s){case Boolean:i=null!==t;break;case Number:i=null===t?null:Number(t);break;case Object:case Array:try{i=JSON.parse(t);}catch(t){i=null;}}return i}},f$1=(t,s)=>!i$2(t,s),b$1={attribute:true,type:String,converter:u$1,reflect:false,useDefault:false,hasChanged:f$1};Symbol.metadata??=Symbol("metadata"),a$1.litPropertyMetadata??=new WeakMap;let y$1 = class y extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??=[]).push(t);}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,s=b$1){if(s.state&&(s.attribute=false),this._$Ei(),this.prototype.hasOwnProperty(t)&&((s=Object.create(s)).wrapped=true),this.elementProperties.set(t,s),!s.noAccessor){const i=Symbol(),h=this.getPropertyDescriptor(t,i,s);void 0!==h&&e$1(this.prototype,t,h);}}static getPropertyDescriptor(t,s,i){const{get:e,set:r}=h$1(this.prototype,t)??{get(){return this[s]},set(t){this[s]=t;}};return {get:e,set(s){const h=e?.call(this);r?.call(this,s),this.requestUpdate(t,h,i);},configurable:true,enumerable:true}}static getPropertyOptions(t){return this.elementProperties.get(t)??b$1}static _$Ei(){if(this.hasOwnProperty(d$1("elementProperties")))return;const t=n$1(this);t.finalize(),void 0!==t.l&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties);}static finalize(){if(this.hasOwnProperty(d$1("finalized")))return;if(this.finalized=true,this._$Ei(),this.hasOwnProperty(d$1("properties"))){const t=this.properties,s=[...r$1(t),...o$2(t)];for(const i of s)this.createProperty(i,t[i]);}const t=this[Symbol.metadata];if(null!==t){const s=litPropertyMetadata.get(t);if(void 0!==s)for(const[t,i]of s)this.elementProperties.set(t,i);}this._$Eh=new Map;for(const[t,s]of this.elementProperties){const i=this._$Eu(t,s);void 0!==i&&this._$Eh.set(i,t);}this.elementStyles=this.finalizeStyles(this.styles);}static finalizeStyles(s){const i=[];if(Array.isArray(s)){const e=new Set(s.flat(1/0).reverse());for(const s of e)i.unshift(c$2(s));}else void 0!==s&&i.push(c$2(s));return i}static _$Eu(t,s){const i=s.attribute;return  false===i?void 0:"string"==typeof i?i:"string"==typeof t?t.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=false,this.hasUpdated=false,this._$Em=null,this._$Ev();}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this));}addController(t){(this._$EO??=new Set).add(t),void 0!==this.renderRoot&&this.isConnected&&t.hostConnected?.();}removeController(t){this._$EO?.delete(t);}_$E_(){const t=new Map,s=this.constructor.elementProperties;for(const i of s.keys())this.hasOwnProperty(i)&&(t.set(i,this[i]),delete this[i]);t.size>0&&(this._$Ep=t);}createRenderRoot(){const t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return S$1(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(true),this._$EO?.forEach(t=>t.hostConnected?.());}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.());}attributeChangedCallback(t,s,i){this._$AK(t,i);}_$ET(t,s){const i=this.constructor.elementProperties.get(t),e=this.constructor._$Eu(t,i);if(void 0!==e&&true===i.reflect){const h=(void 0!==i.converter?.toAttribute?i.converter:u$1).toAttribute(s,i.type);this._$Em=t,null==h?this.removeAttribute(e):this.setAttribute(e,h),this._$Em=null;}}_$AK(t,s){const i=this.constructor,e=i._$Eh.get(t);if(void 0!==e&&this._$Em!==e){const t=i.getPropertyOptions(e),h="function"==typeof t.converter?{fromAttribute:t.converter}:void 0!==t.converter?.fromAttribute?t.converter:u$1;this._$Em=e;const r=h.fromAttribute(s,t.type);this[e]=r??this._$Ej?.get(e)??r,this._$Em=null;}}requestUpdate(t,s,i,e=false,h){if(void 0!==t){const r=this.constructor;if(false===e&&(h=this[t]),i??=r.getPropertyOptions(t),!((i.hasChanged??f$1)(h,s)||i.useDefault&&i.reflect&&h===this._$Ej?.get(t)&&!this.hasAttribute(r._$Eu(t,i))))return;this.C(t,s,i);} false===this.isUpdatePending&&(this._$ES=this._$EP());}C(t,s,{useDefault:i,reflect:e,wrapped:h},r){i&&!(this._$Ej??=new Map).has(t)&&(this._$Ej.set(t,r??s??this[t]),true!==h||void 0!==r)||(this._$AL.has(t)||(this.hasUpdated||i||(s=void 0),this._$AL.set(t,s)),true===e&&this._$Em!==t&&(this._$Eq??=new Set).add(t));}async _$EP(){this.isUpdatePending=true;try{await this._$ES;}catch(t){Promise.reject(t);}const t=this.scheduleUpdate();return null!=t&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(const[t,s]of this._$Ep)this[t]=s;this._$Ep=void 0;}const t=this.constructor.elementProperties;if(t.size>0)for(const[s,i]of t){const{wrapped:t}=i,e=this[s];true!==t||this._$AL.has(s)||void 0===e||this.C(s,void 0,i,e);}}let t=false;const s=this._$AL;try{t=this.shouldUpdate(s),t?(this.willUpdate(s),this._$EO?.forEach(t=>t.hostUpdate?.()),this.update(s)):this._$EM();}catch(s){throw t=false,this._$EM(),s}t&&this._$AE(s);}willUpdate(t){}_$AE(t){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=true,this.firstUpdated(t)),this.updated(t);}_$EM(){this._$AL=new Map,this.isUpdatePending=false;}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return  true}update(t){this._$Eq&&=this._$Eq.forEach(t=>this._$ET(t,this[t])),this._$EM();}updated(t){}firstUpdated(t){}};y$1.elementStyles=[],y$1.shadowRootOptions={mode:"open"},y$1[d$1("elementProperties")]=new Map,y$1[d$1("finalized")]=new Map,p$1?.({ReactiveElement:y$1}),(a$1.reactiveElementVersions??=[]).push("2.1.2");
+ */const{is:i$3,defineProperty:e$2,getOwnPropertyDescriptor:h$1,getOwnPropertyNames:r$2,getOwnPropertySymbols:o$2,getPrototypeOf:n$1}=Object,a$1=globalThis,c$1=a$1.trustedTypes,l$2=c$1?c$1.emptyScript:"",p$2=a$1.reactiveElementPolyfillSupport,d$1=(t,s)=>t,u$1={toAttribute(t,s){switch(s){case Boolean:t=t?l$2:null;break;case Object:case Array:t=null==t?t:JSON.stringify(t);}return t},fromAttribute(t,s){let i=t;switch(s){case Boolean:i=null!==t;break;case Number:i=null===t?null:Number(t);break;case Object:case Array:try{i=JSON.parse(t);}catch(t){i=null;}}return i}},f$1=(t,s)=>!i$3(t,s),b$1={attribute:true,type:String,converter:u$1,reflect:false,useDefault:false,hasChanged:f$1};Symbol.metadata??=Symbol("metadata"),a$1.litPropertyMetadata??=new WeakMap;let y$1 = class y extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??=[]).push(t);}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,s=b$1){if(s.state&&(s.attribute=false),this._$Ei(),this.prototype.hasOwnProperty(t)&&((s=Object.create(s)).wrapped=true),this.elementProperties.set(t,s),!s.noAccessor){const i=Symbol(),h=this.getPropertyDescriptor(t,i,s);void 0!==h&&e$2(this.prototype,t,h);}}static getPropertyDescriptor(t,s,i){const{get:e,set:r}=h$1(this.prototype,t)??{get(){return this[s]},set(t){this[s]=t;}};return {get:e,set(s){const h=e?.call(this);r?.call(this,s),this.requestUpdate(t,h,i);},configurable:true,enumerable:true}}static getPropertyOptions(t){return this.elementProperties.get(t)??b$1}static _$Ei(){if(this.hasOwnProperty(d$1("elementProperties")))return;const t=n$1(this);t.finalize(),void 0!==t.l&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties);}static finalize(){if(this.hasOwnProperty(d$1("finalized")))return;if(this.finalized=true,this._$Ei(),this.hasOwnProperty(d$1("properties"))){const t=this.properties,s=[...r$2(t),...o$2(t)];for(const i of s)this.createProperty(i,t[i]);}const t=this[Symbol.metadata];if(null!==t){const s=litPropertyMetadata.get(t);if(void 0!==s)for(const[t,i]of s)this.elementProperties.set(t,i);}this._$Eh=new Map;for(const[t,s]of this.elementProperties){const i=this._$Eu(t,s);void 0!==i&&this._$Eh.set(i,t);}this.elementStyles=this.finalizeStyles(this.styles);}static finalizeStyles(s){const i=[];if(Array.isArray(s)){const e=new Set(s.flat(1/0).reverse());for(const s of e)i.unshift(c$2(s));}else void 0!==s&&i.push(c$2(s));return i}static _$Eu(t,s){const i=s.attribute;return  false===i?void 0:"string"==typeof i?i:"string"==typeof t?t.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=false,this.hasUpdated=false,this._$Em=null,this._$Ev();}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this));}addController(t){(this._$EO??=new Set).add(t),void 0!==this.renderRoot&&this.isConnected&&t.hostConnected?.();}removeController(t){this._$EO?.delete(t);}_$E_(){const t=new Map,s=this.constructor.elementProperties;for(const i of s.keys())this.hasOwnProperty(i)&&(t.set(i,this[i]),delete this[i]);t.size>0&&(this._$Ep=t);}createRenderRoot(){const t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return S$1(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(true),this._$EO?.forEach(t=>t.hostConnected?.());}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.());}attributeChangedCallback(t,s,i){this._$AK(t,i);}_$ET(t,s){const i=this.constructor.elementProperties.get(t),e=this.constructor._$Eu(t,i);if(void 0!==e&&true===i.reflect){const h=(void 0!==i.converter?.toAttribute?i.converter:u$1).toAttribute(s,i.type);this._$Em=t,null==h?this.removeAttribute(e):this.setAttribute(e,h),this._$Em=null;}}_$AK(t,s){const i=this.constructor,e=i._$Eh.get(t);if(void 0!==e&&this._$Em!==e){const t=i.getPropertyOptions(e),h="function"==typeof t.converter?{fromAttribute:t.converter}:void 0!==t.converter?.fromAttribute?t.converter:u$1;this._$Em=e;const r=h.fromAttribute(s,t.type);this[e]=r??this._$Ej?.get(e)??r,this._$Em=null;}}requestUpdate(t,s,i,e=false,h){if(void 0!==t){const r=this.constructor;if(false===e&&(h=this[t]),i??=r.getPropertyOptions(t),!((i.hasChanged??f$1)(h,s)||i.useDefault&&i.reflect&&h===this._$Ej?.get(t)&&!this.hasAttribute(r._$Eu(t,i))))return;this.C(t,s,i);} false===this.isUpdatePending&&(this._$ES=this._$EP());}C(t,s,{useDefault:i,reflect:e,wrapped:h},r){i&&!(this._$Ej??=new Map).has(t)&&(this._$Ej.set(t,r??s??this[t]),true!==h||void 0!==r)||(this._$AL.has(t)||(this.hasUpdated||i||(s=void 0),this._$AL.set(t,s)),true===e&&this._$Em!==t&&(this._$Eq??=new Set).add(t));}async _$EP(){this.isUpdatePending=true;try{await this._$ES;}catch(t){Promise.reject(t);}const t=this.scheduleUpdate();return null!=t&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(const[t,s]of this._$Ep)this[t]=s;this._$Ep=void 0;}const t=this.constructor.elementProperties;if(t.size>0)for(const[s,i]of t){const{wrapped:t}=i,e=this[s];true!==t||this._$AL.has(s)||void 0===e||this.C(s,void 0,i,e);}}let t=false;const s=this._$AL;try{t=this.shouldUpdate(s),t?(this.willUpdate(s),this._$EO?.forEach(t=>t.hostUpdate?.()),this.update(s)):this._$EM();}catch(s){throw t=false,this._$EM(),s}t&&this._$AE(s);}willUpdate(t){}_$AE(t){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=true,this.firstUpdated(t)),this.updated(t);}_$EM(){this._$AL=new Map,this.isUpdatePending=false;}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return  true}update(t){this._$Eq&&=this._$Eq.forEach(t=>this._$ET(t,this[t])),this._$EM();}updated(t){}firstUpdated(t){}};y$1.elementStyles=[],y$1.shadowRootOptions={mode:"open"},y$1[d$1("elementProperties")]=new Map,y$1[d$1("finalized")]=new Map,p$2?.({ReactiveElement:y$1}),(a$1.reactiveElementVersions??=[]).push("2.1.2");
 
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const t=globalThis,i$1=t=>t,s$1=t.trustedTypes,e=s$1?s$1.createPolicy("lit-html",{createHTML:t=>t}):void 0,h="$lit$",o$1=`lit$${Math.random().toFixed(9).slice(2)}$`,n="?"+o$1,r=`<${n}>`,l=document,c=()=>l.createComment(""),a=t=>null===t||"object"!=typeof t&&"function"!=typeof t,u=Array.isArray,d=t=>u(t)||"function"==typeof t?.[Symbol.iterator],f="[ \t\n\f\r]",v=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,_=/-->/g,m=/>/g,p=RegExp(`>|${f}(?:([^\\s"'>=/]+)(${f}*=${f}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,"g"),g=/'/g,$=/"/g,y=/^(?:script|style|textarea|title)$/i,x=t=>(i,...s)=>({_$litType$:t,strings:i,values:s}),b=x(1),E=Symbol.for("lit-noChange"),A=Symbol.for("lit-nothing"),C=new WeakMap,P=l.createTreeWalker(l,129);function V(t,i){if(!u(t)||!t.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==e?e.createHTML(i):i}const N=(t,i)=>{const s=t.length-1,e=[];let n,l=2===i?"<svg>":3===i?"<math>":"",c=v;for(let i=0;i<s;i++){const s=t[i];let a,u,d=-1,f=0;for(;f<s.length&&(c.lastIndex=f,u=c.exec(s),null!==u);)f=c.lastIndex,c===v?"!--"===u[1]?c=_:void 0!==u[1]?c=m:void 0!==u[2]?(y.test(u[2])&&(n=RegExp("</"+u[2],"g")),c=p):void 0!==u[3]&&(c=p):c===p?">"===u[0]?(c=n??v,d=-1):void 0===u[1]?d=-2:(d=c.lastIndex-u[2].length,a=u[1],c=void 0===u[3]?p:'"'===u[3]?$:g):c===$||c===g?c=p:c===_||c===m?c=v:(c=p,n=void 0);const x=c===p&&t[i+1].startsWith("/>")?" ":"";l+=c===v?s+r:d>=0?(e.push(a),s.slice(0,d)+h+s.slice(d)+o$1+x):s+o$1+(-2===d?i:x);}return [V(t,l+(t[s]||"<?>")+(2===i?"</svg>":3===i?"</math>":"")),e]};class S{constructor({strings:t,_$litType$:i},e){let r;this.parts=[];let l=0,a=0;const u=t.length-1,d=this.parts,[f,v]=N(t,i);if(this.el=S.createElement(f,e),P.currentNode=this.el.content,2===i||3===i){const t=this.el.content.firstChild;t.replaceWith(...t.childNodes);}for(;null!==(r=P.nextNode())&&d.length<u;){if(1===r.nodeType){if(r.hasAttributes())for(const t of r.getAttributeNames())if(t.endsWith(h)){const i=v[a++],s=r.getAttribute(t).split(o$1),e=/([.?@])?(.*)/.exec(i);d.push({type:1,index:l,name:e[2],strings:s,ctor:"."===e[1]?I:"?"===e[1]?L:"@"===e[1]?z:H}),r.removeAttribute(t);}else t.startsWith(o$1)&&(d.push({type:6,index:l}),r.removeAttribute(t));if(y.test(r.tagName)){const t=r.textContent.split(o$1),i=t.length-1;if(i>0){r.textContent=s$1?s$1.emptyScript:"";for(let s=0;s<i;s++)r.append(t[s],c()),P.nextNode(),d.push({type:2,index:++l});r.append(t[i],c());}}}else if(8===r.nodeType)if(r.data===n)d.push({type:2,index:l});else {let t=-1;for(;-1!==(t=r.data.indexOf(o$1,t+1));)d.push({type:7,index:l}),t+=o$1.length-1;}l++;}}static createElement(t,i){const s=l.createElement("template");return s.innerHTML=t,s}}function M(t,i,s=t,e){if(i===E)return i;let h=void 0!==e?s._$Co?.[e]:s._$Cl;const o=a(i)?void 0:i._$litDirective$;return h?.constructor!==o&&(h?._$AO?.(false),void 0===o?h=void 0:(h=new o(t),h._$AT(t,s,e)),void 0!==e?(s._$Co??=[])[e]=h:s._$Cl=h),void 0!==h&&(i=M(t,h._$AS(t,i.values),h,e)),i}class R{constructor(t,i){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=i;}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){const{el:{content:i},parts:s}=this._$AD,e=(t?.creationScope??l).importNode(i,true);P.currentNode=e;let h=P.nextNode(),o=0,n=0,r=s[0];for(;void 0!==r;){if(o===r.index){let i;2===r.type?i=new k(h,h.nextSibling,this,t):1===r.type?i=new r.ctor(h,r.name,r.strings,this,t):6===r.type&&(i=new Z(h,this,t)),this._$AV.push(i),r=s[++n];}o!==r?.index&&(h=P.nextNode(),o++);}return P.currentNode=l,e}p(t){let i=0;for(const s of this._$AV) void 0!==s&&(void 0!==s.strings?(s._$AI(t,s,i),i+=s.strings.length-2):s._$AI(t[i])),i++;}}class k{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,i,s,e){this.type=2,this._$AH=A,this._$AN=void 0,this._$AA=t,this._$AB=i,this._$AM=s,this.options=e,this._$Cv=e?.isConnected??true;}get parentNode(){let t=this._$AA.parentNode;const i=this._$AM;return void 0!==i&&11===t?.nodeType&&(t=i.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,i=this){t=M(this,t,i),a(t)?t===A||null==t||""===t?(this._$AH!==A&&this._$AR(),this._$AH=A):t!==this._$AH&&t!==E&&this._(t):void 0!==t._$litType$?this.$(t):void 0!==t.nodeType?this.T(t):d(t)?this.k(t):this._(t);}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t));}_(t){this._$AH!==A&&a(this._$AH)?this._$AA.nextSibling.data=t:this.T(l.createTextNode(t)),this._$AH=t;}$(t){const{values:i,_$litType$:s}=t,e="number"==typeof s?this._$AC(t):(void 0===s.el&&(s.el=S.createElement(V(s.h,s.h[0]),this.options)),s);if(this._$AH?._$AD===e)this._$AH.p(i);else {const t=new R(e,this),s=t.u(this.options);t.p(i),this.T(s),this._$AH=t;}}_$AC(t){let i=C.get(t.strings);return void 0===i&&C.set(t.strings,i=new S(t)),i}k(t){u(this._$AH)||(this._$AH=[],this._$AR());const i=this._$AH;let s,e=0;for(const h of t)e===i.length?i.push(s=new k(this.O(c()),this.O(c()),this,this.options)):s=i[e],s._$AI(h),e++;e<i.length&&(this._$AR(s&&s._$AB.nextSibling,e),i.length=e);}_$AR(t=this._$AA.nextSibling,s){for(this._$AP?.(false,true,s);t!==this._$AB;){const s=i$1(t).nextSibling;i$1(t).remove(),t=s;}}setConnected(t){ void 0===this._$AM&&(this._$Cv=t,this._$AP?.(t));}}class H{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,i,s,e,h){this.type=1,this._$AH=A,this._$AN=void 0,this.element=t,this.name=i,this._$AM=e,this.options=h,s.length>2||""!==s[0]||""!==s[1]?(this._$AH=Array(s.length-1).fill(new String),this.strings=s):this._$AH=A;}_$AI(t,i=this,s,e){const h=this.strings;let o=false;if(void 0===h)t=M(this,t,i,0),o=!a(t)||t!==this._$AH&&t!==E,o&&(this._$AH=t);else {const e=t;let n,r;for(t=h[0],n=0;n<h.length-1;n++)r=M(this,e[s+n],i,n),r===E&&(r=this._$AH[n]),o||=!a(r)||r!==this._$AH[n],r===A?t=A:t!==A&&(t+=(r??"")+h[n+1]),this._$AH[n]=r;}o&&!e&&this.j(t);}j(t){t===A?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"");}}class I extends H{constructor(){super(...arguments),this.type=3;}j(t){this.element[this.name]=t===A?void 0:t;}}class L extends H{constructor(){super(...arguments),this.type=4;}j(t){this.element.toggleAttribute(this.name,!!t&&t!==A);}}class z extends H{constructor(t,i,s,e,h){super(t,i,s,e,h),this.type=5;}_$AI(t,i=this){if((t=M(this,t,i,0)??A)===E)return;const s=this._$AH,e=t===A&&s!==A||t.capture!==s.capture||t.once!==s.once||t.passive!==s.passive,h=t!==A&&(s===A||e);e&&this.element.removeEventListener(this.name,this,s),h&&this.element.addEventListener(this.name,this,t),this._$AH=t;}handleEvent(t){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t);}}class Z{constructor(t,i,s){this.element=t,this.type=6,this._$AN=void 0,this._$AM=i,this.options=s;}get _$AU(){return this._$AM._$AU}_$AI(t){M(this,t);}}const B=t.litHtmlPolyfillSupport;B?.(S,k),(t.litHtmlVersions??=[]).push("3.3.3");const D=(t,i,s)=>{const e=s?.renderBefore??i;let h=e._$litPart$;if(void 0===h){const t=s?.renderBefore??null;e._$litPart$=h=new k(i.insertBefore(c(),t),t,void 0,s??{});}return h._$AI(t),h};
+const t$1=globalThis,i$2=t=>t,s$1=t$1.trustedTypes,e$1=s$1?s$1.createPolicy("lit-html",{createHTML:t=>t}):void 0,h="$lit$",o$1=`lit$${Math.random().toFixed(9).slice(2)}$`,n="?"+o$1,r$1=`<${n}>`,l$1=document,c=()=>l$1.createComment(""),a=t=>null===t||"object"!=typeof t&&"function"!=typeof t,u=Array.isArray,d=t=>u(t)||"function"==typeof t?.[Symbol.iterator],f="[ \t\n\f\r]",v=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,_=/-->/g,m$1=/>/g,p$1=RegExp(`>|${f}(?:([^\\s"'>=/]+)(${f}*=${f}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,"g"),g=/'/g,$=/"/g,y=/^(?:script|style|textarea|title)$/i,x=t=>(i,...s)=>({_$litType$:t,strings:i,values:s}),b=x(1),E=Symbol.for("lit-noChange"),A=Symbol.for("lit-nothing"),C=new WeakMap,P=l$1.createTreeWalker(l$1,129);function V(t,i){if(!u(t)||!t.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==e$1?e$1.createHTML(i):i}const N=(t,i)=>{const s=t.length-1,e=[];let n,l=2===i?"<svg>":3===i?"<math>":"",c=v;for(let i=0;i<s;i++){const s=t[i];let a,u,d=-1,f=0;for(;f<s.length&&(c.lastIndex=f,u=c.exec(s),null!==u);)f=c.lastIndex,c===v?"!--"===u[1]?c=_:void 0!==u[1]?c=m$1:void 0!==u[2]?(y.test(u[2])&&(n=RegExp("</"+u[2],"g")),c=p$1):void 0!==u[3]&&(c=p$1):c===p$1?">"===u[0]?(c=n??v,d=-1):void 0===u[1]?d=-2:(d=c.lastIndex-u[2].length,a=u[1],c=void 0===u[3]?p$1:'"'===u[3]?$:g):c===$||c===g?c=p$1:c===_||c===m$1?c=v:(c=p$1,n=void 0);const x=c===p$1&&t[i+1].startsWith("/>")?" ":"";l+=c===v?s+r$1:d>=0?(e.push(a),s.slice(0,d)+h+s.slice(d)+o$1+x):s+o$1+(-2===d?i:x);}return [V(t,l+(t[s]||"<?>")+(2===i?"</svg>":3===i?"</math>":"")),e]};class S{constructor({strings:t,_$litType$:i},e){let r;this.parts=[];let l=0,a=0;const u=t.length-1,d=this.parts,[f,v]=N(t,i);if(this.el=S.createElement(f,e),P.currentNode=this.el.content,2===i||3===i){const t=this.el.content.firstChild;t.replaceWith(...t.childNodes);}for(;null!==(r=P.nextNode())&&d.length<u;){if(1===r.nodeType){if(r.hasAttributes())for(const t of r.getAttributeNames())if(t.endsWith(h)){const i=v[a++],s=r.getAttribute(t).split(o$1),e=/([.?@])?(.*)/.exec(i);d.push({type:1,index:l,name:e[2],strings:s,ctor:"."===e[1]?I:"?"===e[1]?L:"@"===e[1]?z:H}),r.removeAttribute(t);}else t.startsWith(o$1)&&(d.push({type:6,index:l}),r.removeAttribute(t));if(y.test(r.tagName)){const t=r.textContent.split(o$1),i=t.length-1;if(i>0){r.textContent=s$1?s$1.emptyScript:"";for(let s=0;s<i;s++)r.append(t[s],c()),P.nextNode(),d.push({type:2,index:++l});r.append(t[i],c());}}}else if(8===r.nodeType)if(r.data===n)d.push({type:2,index:l});else {let t=-1;for(;-1!==(t=r.data.indexOf(o$1,t+1));)d.push({type:7,index:l}),t+=o$1.length-1;}l++;}}static createElement(t,i){const s=l$1.createElement("template");return s.innerHTML=t,s}}function M(t,i,s=t,e){if(i===E)return i;let h=void 0!==e?s._$Co?.[e]:s._$Cl;const o=a(i)?void 0:i._$litDirective$;return h?.constructor!==o&&(h?._$AO?.(false),void 0===o?h=void 0:(h=new o(t),h._$AT(t,s,e)),void 0!==e?(s._$Co??=[])[e]=h:s._$Cl=h),void 0!==h&&(i=M(t,h._$AS(t,i.values),h,e)),i}class R{constructor(t,i){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=i;}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){const{el:{content:i},parts:s}=this._$AD,e=(t?.creationScope??l$1).importNode(i,true);P.currentNode=e;let h=P.nextNode(),o=0,n=0,r=s[0];for(;void 0!==r;){if(o===r.index){let i;2===r.type?i=new k(h,h.nextSibling,this,t):1===r.type?i=new r.ctor(h,r.name,r.strings,this,t):6===r.type&&(i=new Z(h,this,t)),this._$AV.push(i),r=s[++n];}o!==r?.index&&(h=P.nextNode(),o++);}return P.currentNode=l$1,e}p(t){let i=0;for(const s of this._$AV) void 0!==s&&(void 0!==s.strings?(s._$AI(t,s,i),i+=s.strings.length-2):s._$AI(t[i])),i++;}}class k{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,i,s,e){this.type=2,this._$AH=A,this._$AN=void 0,this._$AA=t,this._$AB=i,this._$AM=s,this.options=e,this._$Cv=e?.isConnected??true;}get parentNode(){let t=this._$AA.parentNode;const i=this._$AM;return void 0!==i&&11===t?.nodeType&&(t=i.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,i=this){t=M(this,t,i),a(t)?t===A||null==t||""===t?(this._$AH!==A&&this._$AR(),this._$AH=A):t!==this._$AH&&t!==E&&this._(t):void 0!==t._$litType$?this.$(t):void 0!==t.nodeType?this.T(t):d(t)?this.k(t):this._(t);}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t));}_(t){this._$AH!==A&&a(this._$AH)?this._$AA.nextSibling.data=t:this.T(l$1.createTextNode(t)),this._$AH=t;}$(t){const{values:i,_$litType$:s}=t,e="number"==typeof s?this._$AC(t):(void 0===s.el&&(s.el=S.createElement(V(s.h,s.h[0]),this.options)),s);if(this._$AH?._$AD===e)this._$AH.p(i);else {const t=new R(e,this),s=t.u(this.options);t.p(i),this.T(s),this._$AH=t;}}_$AC(t){let i=C.get(t.strings);return void 0===i&&C.set(t.strings,i=new S(t)),i}k(t){u(this._$AH)||(this._$AH=[],this._$AR());const i=this._$AH;let s,e=0;for(const h of t)e===i.length?i.push(s=new k(this.O(c()),this.O(c()),this,this.options)):s=i[e],s._$AI(h),e++;e<i.length&&(this._$AR(s&&s._$AB.nextSibling,e),i.length=e);}_$AR(t=this._$AA.nextSibling,s){for(this._$AP?.(false,true,s);t!==this._$AB;){const s=i$2(t).nextSibling;i$2(t).remove(),t=s;}}setConnected(t){ void 0===this._$AM&&(this._$Cv=t,this._$AP?.(t));}}class H{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,i,s,e,h){this.type=1,this._$AH=A,this._$AN=void 0,this.element=t,this.name=i,this._$AM=e,this.options=h,s.length>2||""!==s[0]||""!==s[1]?(this._$AH=Array(s.length-1).fill(new String),this.strings=s):this._$AH=A;}_$AI(t,i=this,s,e){const h=this.strings;let o=false;if(void 0===h)t=M(this,t,i,0),o=!a(t)||t!==this._$AH&&t!==E,o&&(this._$AH=t);else {const e=t;let n,r;for(t=h[0],n=0;n<h.length-1;n++)r=M(this,e[s+n],i,n),r===E&&(r=this._$AH[n]),o||=!a(r)||r!==this._$AH[n],r===A?t=A:t!==A&&(t+=(r??"")+h[n+1]),this._$AH[n]=r;}o&&!e&&this.j(t);}j(t){t===A?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"");}}class I extends H{constructor(){super(...arguments),this.type=3;}j(t){this.element[this.name]=t===A?void 0:t;}}class L extends H{constructor(){super(...arguments),this.type=4;}j(t){this.element.toggleAttribute(this.name,!!t&&t!==A);}}class z extends H{constructor(t,i,s,e,h){super(t,i,s,e,h),this.type=5;}_$AI(t,i=this){if((t=M(this,t,i,0)??A)===E)return;const s=this._$AH,e=t===A&&s!==A||t.capture!==s.capture||t.once!==s.once||t.passive!==s.passive,h=t!==A&&(s===A||e);e&&this.element.removeEventListener(this.name,this,s),h&&this.element.addEventListener(this.name,this,t),this._$AH=t;}handleEvent(t){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t);}}class Z{constructor(t,i,s){this.element=t,this.type=6,this._$AN=void 0,this._$AM=i,this.options=s;}get _$AU(){return this._$AM._$AU}_$AI(t){M(this,t);}}const B=t$1.litHtmlPolyfillSupport;B?.(S,k),(t$1.litHtmlVersions??=[]).push("3.3.3");const D=(t,i,s)=>{const e=s?.renderBefore??i;let h=e._$litPart$;if(void 0===h){const t=s?.renderBefore??null;e._$litPart$=h=new k(i.insertBefore(c(),t),t,void 0,s??{});}return h._$AI(t),h};
 
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */const s=globalThis;class i extends y$1{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0;}createRenderRoot(){const t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){const r=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=D(r,this.renderRoot,this.renderOptions);}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(true);}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(false);}render(){return E}}i._$litElement$=true,i["finalized"]=true,s.litElementHydrateSupport?.({LitElement:i});const o=s.litElementPolyfillSupport;o?.({LitElement:i});(s.litElementVersions??=[]).push("4.2.2");
+ */const s=globalThis;let i$1 = class i extends y$1{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0;}createRenderRoot(){const t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){const r=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=D(r,this.renderRoot,this.renderOptions);}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(true);}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(false);}render(){return E}};i$1._$litElement$=true,i$1["finalized"]=true,s.litElementHydrateSupport?.({LitElement:i$1});const o=s.litElementPolyfillSupport;o?.({LitElement:i$1});(s.litElementVersions??=[]).push("4.2.2");
+
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const t={ATTRIBUTE:1,PROPERTY:3,BOOLEAN_ATTRIBUTE:4},e=t=>(...e)=>({_$litDirective$:t,values:e});class i{constructor(t){}get _$AU(){return this._$AM._$AU}_$AT(t,e,i){this._$Ct=t,this._$AM=e,this._$Ci=i;}_$AS(t,e){return this.update(t,e)}update(t,e){return this.render(...e)}}
+
+/**
+ * @license
+ * Copyright 2020 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */const r=o=>void 0===o.strings,m={},p=(o,t=m)=>o._$AH=t;
+
+/**
+ * @license
+ * Copyright 2020 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */const l=e(class extends i{constructor(r$1){if(super(r$1),r$1.type!==t.PROPERTY&&r$1.type!==t.ATTRIBUTE&&r$1.type!==t.BOOLEAN_ATTRIBUTE)throw Error("The `live` directive is not allowed on child or event bindings");if(!r(r$1))throw Error("`live` bindings can only contain a single expression")}render(r){return r}update(i,[t$1]){if(t$1===E||t$1===A)return t$1;const o=i.element,l=i.name;if(i.type===t.PROPERTY){if(t$1===o[l])return E}else if(i.type===t.BOOLEAN_ATTRIBUTE){if(!!t$1===o.hasAttribute(l))return E}else if(i.type===t.ATTRIBUTE&&o.getAttribute(l)===t$1+"")return E;return p(i),t$1}});
 
 /*
  * Hatch Card
@@ -31,16 +50,18 @@ const t=globalThis,i$1=t=>t,s$1=t.trustedTypes,e=s$1?s$1.createPolicy("lit-html"
  *
  * Author: eyalgal
  * License: MIT
- * Version: 2.0.0
+ * Version: 2.1.0
  */
 
-const cardVersion = "2.0.0";
+const cardVersion = "2.1.0";
 console.info(`%c HATCH-CARD %c v${cardVersion} `, "color: white; background: #039be5; font-weight: 700;", "color: #039be5; background: white; font-weight: 700;");
 
 // Keys are normalized with soundKey(): lower case, without spaces, "_" or "-".
 const SOUND_ICON_MAP = {
     brownnoise: "mdi:sine-wave",
     whitenoise: "mdi:waveform",
+    pinknoise: "mdi:waveform",
+    stream: "mdi:water",
     ocean: "mdi:waves",
     thunderstorm: "mdi:weather-lightning",
     rain: "mdi:weather-rainy",
@@ -56,6 +77,7 @@ const SOUND_ICON_MAP = {
     campfirelake: "mdi:campfire",
     birds: "mdi:bird",
     brahms: "mdi:music-note",
+    brahmslullaby: "mdi:music-note",
     twinkle: "mdi:star-shooting",
     rockabye: "mdi:music-box",
 };
@@ -93,7 +115,8 @@ function getSoundIcon(sound) {
     if (isNoSound(sound)) return null;
     const group = soundGroup(sound);
     if (group) return group.icon;
-    return SOUND_ICON_MAP[soundKey(sound)] || null;
+    // "Ocean (older recording)" on the ESPHome firmware gets Ocean's icon.
+    return SOUND_ICON_MAP[soundKey(sound)] || SOUND_ICON_MAP[soundKey(String(sound).replace(/\s*\(.*\)\s*$/, ''))] || null;
 }
 
 // "BrownNoise" -> "Brown Noise", "TimeForBed.BedtimeBirdCalls" -> "Bedtime Birdcalls".
@@ -118,15 +141,46 @@ function formatSoundName(sound) {
         .join(" ");
 }
 
-// Sound options for a picker: plain sounds first, then one group per routine
-// type. Two sounds with the same readable name ("WhiteNoise" and
-// "White Noise") keep their id in brackets.
-function soundOptionGroups(sounds) {
-    const groups = [{ label: null, options: [] }, ...SOUND_GROUPS.map((g) => ({ label: g.label, prefix: g.prefix, options: [] }))];
-    for (const value of sounds) {
-        const group = soundGroup(value);
+// Where the card reads and sets sounds: a select / input_select in
+// sound_entity (the ESPHome Hatch firmware has one), else the media player's
+// sound modes (Hatch Rest), else its sources (other speakers).
+function soundSourceFor(config, hass) {
+    const states = hass?.states || {};
+    if (config?.sound_entity) {
+        const st = states[config.sound_entity];
+        if (!st) return null;
+        const current = st.state === 'unknown' || st.state === 'unavailable' ? null : st.state;
+        return { kind: 'select', entityId: config.sound_entity, domain: config.sound_entity.split('.')[0], options: Array.isArray(st.attributes?.options) ? st.attributes.options : [], current, readable: false };
+    }
+    const media = states[config?.media_player_entity];
+    if (!media) return null;
+    const modes = media.attributes?.sound_mode_list;
+    if (Array.isArray(modes) && modes.length) {
+        return { kind: 'sound_mode', options: modes, current: media.attributes.sound_mode ?? null, readable: true };
+    }
+    const sources = media.attributes?.source_list;
+    if (Array.isArray(sources) && sources.length) {
+        return { kind: 'source', options: sources, current: media.attributes.source ?? null, readable: false };
+    }
+    return null;
+}
+
+// Hatch's sound modes are CamelCase ids; selects and sources already read well.
+function soundDisplayName(source, value) {
+    if (isNoSound(value)) return 'No sound';
+    return source?.readable ? formatSoundName(value) : String(value);
+}
+
+// Sound options for a picker: plain sounds first, then one group per Hatch
+// routine type. Two sounds with the same name ("WhiteNoise" and "White Noise")
+// keep their id in brackets.
+function soundOptionGroups(source, values) {
+    const groups = [{ label: null, options: [] }];
+    if (source?.readable) groups.push(...SOUND_GROUPS.map((g) => ({ label: g.label, prefix: g.prefix, options: [] })));
+    for (const value of values) {
+        const group = source?.readable ? soundGroup(value) : null;
         const target = group ? groups.find((g) => g.prefix === group.prefix) : groups[0];
-        target.options.push({ value, label: isNoSound(value) ? 'No sound' : formatSoundName(value) });
+        target.options.push({ value, label: soundDisplayName(source, value) });
     }
     for (const group of groups) {
         const seen = new Set();
@@ -139,6 +193,7 @@ function soundOptionGroups(sounds) {
 }
 
 const DEFAULT_TIMER_PRESETS = [15, 30, 60, 120];
+const DEFAULT_CONTROLS_ORDER = ['brightness', 'effect', 'clock_brightness', 'volume_slider', 'volume_presets', 'sound', 'favorites', 'scenes', 'timer', 'schedule', 'time', 'toddler_lock'];
 const DEFAULT_TIMER_STEP = 5;
 const TIMER_END_ACTIONS = ["turn_off_light", "stop_sound", "set_light_color", "set_volume"];
 const TIMER_METADATA_SOURCE = "hatch-card";
@@ -238,6 +293,143 @@ function _formatClockFromSeconds(totalSeconds) {
     return `${m}:${pad(ss)}`;
 }
 
+// === A Hatch on the ESPHome firmware (redi2001/hatch-rest-esphome) ===
+//
+// Its schedules and favorites (the touch ring) are kept on the Hatch. The card
+// reads them with the response-only actions esphome.<node>_hatch_items and
+// changes them with esphome.<node>_hatch_request, the same requests as the
+// Hatch's own page (docs/requests.md in that repository).
+
+const HF_FIRMWARE_URL = "https://github.com/redi2001/hatch-rest-esphome";
+const HF_PARTS = {
+    next_schedule: { domain: "sensor", suffix: "next_schedule", name: "Next Schedule" },
+    next_schedule_name: { domain: "sensor", suffix: "next_schedule_name", name: "Next Schedule Name" },
+    turns_off: { domain: "sensor", suffix: "turns_off", name: "Turns Off" },
+    current_favorite: { domain: "sensor", suffix: "current_favorite", name: "Current Favorite" },
+    alarm_snooze: { domain: "sensor", suffix: "alarm_snooze", name: "Alarm Snooze" },
+    alarm_snoozed: { domain: "sensor", suffix: "alarm_snoozed_for", name: "Alarm Snoozed For" },
+    start_next: { domain: "button", suffix: "start_next_schedule", name: "Start Next Schedule" },
+    skip_next: { domain: "button", suffix: "skip_next_schedule", name: "Skip Next Schedule" },
+    alarms: { domain: "switch", suffix: "wake_up_alarms", name: "Wake-up Alarms" },
+};
+const HF_ITEMS_SUFFIX = "_hatch_items";
+// Start Next Schedule only starts a schedule due within six hours.
+const HF_START_WINDOW_MS = 6 * 3600 * 1000;
+const HF_LENGTHS = [0, 15, 30, 45, 60, 90, 120, 180, 240, 360, 480, 600, 720];
+const HF_WARM_WHITE = [255, 206, 84];
+const HF_EFFECTS = [
+    ["none", "No effect"], ["rainbow", "Rainbow"], ["candle", "Candle"], ["ocean", "Ocean"], ["breathing", "Breathing"],
+    ["sound", "With the sound"], ["aurora", "Aurora"], ["sunset", "Sunset"], ["twinkle", "Twinkle"],
+];
+
+function hfEffectLabel(effect) {
+    return HF_EFFECTS.find(([value]) => value === effect)?.[1] || String(effect || "");
+}
+
+// "hatch-library:///Sleep_Sounds/Crashing_Ocean_Waves_20210412.wav" reads
+// "Crashing Ocean Waves"; "RIOT_BrownNoise_CGV3_20240115.wav" reads "Brown Noise".
+function hfSoundName(uri) {
+    if (!uri) return "";
+    const file = decodeURIComponent(String(uri).split(/[?#]/)[0].split("/").pop() || "");
+    const words = file.replace(/\.[a-z0-9]{2,4}$/i, "").split(/[_\s-]+/)
+        .filter((w) => w && !/^(riot|rv\d+|cg\w*|v\d+|\d{6,})$/i.test(w));
+    const name = words.map((w) => w.replace(/([a-z])([A-Z])/g, "$1 $2")).join(" ").trim();
+    return name || file;
+}
+
+function hfNodeName(value) {
+    return String(value || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+}
+
+// The firmware's entities on the media player's device, and the ESPHome node
+// name of its actions. esphome_device names the node when several Hatches
+// can't be told apart by their entity ids.
+function findHatchFirmware(hass, mediaPlayerId, nodeOverride) {
+    const entities = hass?.entities || {};
+    const states = hass?.states || {};
+    const deviceId = entities[mediaPlayerId]?.device_id || null;
+    const parts = {};
+    const objectIds = [];
+    if (deviceId) {
+        for (const [id, entry] of Object.entries(entities)) {
+            if (entry?.device_id !== deviceId) continue;
+            const [domain, objectId = ""] = id.split(".");
+            objectIds.push(objectId);
+            const friendly = String(states[id]?.attributes?.friendly_name || "").toLowerCase();
+            for (const [key, part] of Object.entries(HF_PARTS)) {
+                if (parts[key] || part.domain !== domain) continue;
+                if (objectId === part.suffix || objectId.endsWith(`_${part.suffix}`) || friendly.endsWith(part.name.toLowerCase())) {
+                    parts[key] = id;
+                    break;
+                }
+            }
+        }
+    }
+    const nodes = Object.keys(hass?.services?.esphome || {})
+        .filter((s) => s.endsWith(HF_ITEMS_SUFFIX))
+        .map((s) => s.slice(0, -HF_ITEMS_SUFFIX.length));
+    let node = null;
+    if (nodeOverride) {
+        const wanted = hfNodeName(nodeOverride);
+        node = nodes.includes(wanted) ? wanted : null;
+    } else if (deviceId) {
+        const matches = nodes
+            .filter((n) => objectIds.some((o) => o.startsWith(`${n}_`) || o.includes(`_${n}_`)))
+            .sort((a, b) => b.length - a.length);
+        node = matches[0] || (nodes.length === 1 && Object.keys(parts).length ? nodes[0] : null);
+    }
+    const url = deviceId ? hass?.devices?.[deviceId]?.configuration_url || null : null;
+    return { deviceId, parts, node, nodes, url, found: !!(node || parts.next_schedule || parts.turns_off) };
+}
+
+// Days are added up: Sunday 1, Monday 2, ... Saturday 64.
+function hfDaysLabel(days, lang) {
+    const d = Number(days) & 127;
+    if (d === 127) return "Every day";
+    if (d === 62) return "Weekdays";
+    if (d === 65) return "Weekends";
+    if (d === 0) return "No days";
+    const fmt = new Intl.DateTimeFormat(lang || undefined, { weekday: "short" });
+    // 2023-01-01 was a Sunday.
+    return [0, 1, 2, 3, 4, 5, 6].filter((i) => d & (1 << i)).map((i) => fmt.format(new Date(2023, 0, 1 + i))).join(", ");
+}
+
+function hfLengthLabel(minutes) {
+    const m = Number(minutes) || 0;
+    return m === 0 ? "Until turned off" : formatTimerDuration(m);
+}
+
+// [r, g, b, w] as a CSS color; white-only reads as warm white.
+function hfRgbwColor(rgbw) {
+    if (!Array.isArray(rgbw)) return null;
+    const [r = 0, g = 0, b = 0, w = 0] = rgbw.map((v) => Number(v) || 0);
+    if (r + g + b === 0) return w > 0 ? `rgb(${HF_WARM_WHITE.join(",")})` : null;
+    return `rgb(${r},${g},${b})`;
+}
+
+function hfHexToRgbw(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 0];
+}
+
+function hfRgbwToHex(rgbw) {
+    if (!Array.isArray(rgbw)) return "#ffce54";
+    const [r = 0, g = 0, b = 0, w = 0] = rgbw;
+    return rgbToHex(r + g + b === 0 && w > 0 ? HF_WARM_WHITE : [r, g, b]) || "#ffce54";
+}
+
+// "in 3h 20m", "in 25m", "now".
+function hfRelative(ms) {
+    const minutes = Math.round(ms / 60000);
+    if (minutes <= 0) return "now";
+    if (minutes < 60) return `in ${minutes}m`;
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return m ? `in ${h}h ${m}m` : `in ${h}h`;
+}
+
 // Movement (px) after which a press is treated as a scroll/drag instead of a tap.
 const TAP_MOVE_THRESHOLD = 10;
 const SLIDER_DRAG_THRESHOLD = 8;
@@ -294,7 +486,7 @@ function parseColorInput(input) {
     return null;
 }
 
-class HatchCard extends i {
+class HatchCard extends i$1 {
     static get properties() {
         return {
             hass: {},
@@ -305,6 +497,8 @@ class HatchCard extends i {
             _showControls: { type: Boolean },
             _pending: {},
             _sliderPreview: {},
+            _hfLists: { state: true },
+            _hfDialog: { state: true },
         };
     }
 
@@ -330,6 +524,12 @@ class HatchCard extends i {
         this._stcWarned = false;
         this._integrationCache = { states: null, id: null, at: 0 };
         this._timerWarning = null;
+        this._hfCache = null;
+        this._hfLists = null;
+        this._hfLoading = null;
+        this._hfWatchKey = null;
+        this._hfDialog = null;
+        this._hfEndTrack = null;
         this._onStcConnectionReady = () => {
             // Server-side subscriptions are gone after a reconnect.
             if (this._stcSub) {
@@ -353,10 +553,15 @@ class HatchCard extends i {
             show_sound_control: false,
             show_brightness_control: false,
             show_brightness_when_off: false,
+            show_effect_control: false,
+            sound_entity: null,
             show_timer: false,
             timer_source: "auto",
             timer_entity: null,
             timer_step: DEFAULT_TIMER_STEP,
+            show_schedule: false,
+            show_favorites: false,
+            esphome_device: null,
             show_time: false,
             time_entity: null,
             time_name: null,
@@ -383,17 +588,7 @@ class HatchCard extends i {
             timer_presets: DEFAULT_TIMER_PRESETS,
             scenes: [],
             scenes_per_row: 4,
-            controls_order: [
-                'brightness',
-                'clock_brightness',
-                'volume_slider',
-                'volume_presets',
-                'sound',
-                'scenes',
-                'timer',
-                'time',
-                'toddler_lock'
-            ],
+            controls_order: DEFAULT_CONTROLS_ORDER,
             ...config,
         };
 
@@ -401,6 +596,7 @@ class HatchCard extends i {
         const step = parseFloat(this._config.timer_step);
         this._config.timer_step = step > 0 ? step : DEFAULT_TIMER_STEP;
         this._timerWarning = null;
+        this._hfCache = null;
 
         if (oldResponsiveBg === false) {
             this._config.background_mode = "none";
@@ -414,11 +610,32 @@ class HatchCard extends i {
         return document.createElement("hatch-card-editor");
     }
 
-    static getStubConfig() {
-        return {
-            type: "custom:hatch-card",
-            media_player_entity: "",
-        };
+    // The card picker's preview: a Hatch (or the first speaker) with the
+    // light and sound select on the same device.
+    static getStubConfig(hass) {
+        const config = { type: "custom:hatch-card", media_player_entity: "" };
+        const states = hass?.states || {};
+        const entities = hass?.entities || {};
+        const players = Object.keys(states).filter((id) => id.startsWith("media_player.")).sort();
+        if (!players.length) return config;
+        const isHatch = (id) => /hatch/i.test(entities[id]?.platform || "") || /hatch/i.test(id);
+        const media = players.find(isHatch)
+            || players.find((id) => Array.isArray(states[id].attributes?.sound_mode_list))
+            || players[0];
+        config.media_player_entity = media;
+        const deviceId = entities[media]?.device_id;
+        if (!deviceId) return config;
+        const onDevice = (domain) => Object.keys(entities)
+            .filter((id) => id.startsWith(`${domain}.`) && entities[id].device_id === deviceId && states[id])
+            .sort();
+        const lights = onDevice("light");
+        const light = lights.find((id) => !/clock|display/i.test(id)) || lights[0];
+        if (light) config.light_entity = light;
+        if (!Array.isArray(states[media].attributes?.sound_mode_list)) {
+            const sound = onDevice("select").find((id) => /sound/i.test(id));
+            if (sound) config.sound_entity = sound;
+        }
+        return config;
     }
 
     connectedCallback() {
@@ -440,6 +657,15 @@ class HatchCard extends i {
         if (changedProps.has('hass') || changedProps.has('_config')) {
             this._syncTimerSubscription();
             this._warnTimerSetup();
+            this._hfSync();
+        }
+        const dialog = this.shadowRoot?.querySelector('dialog.hf-dialog');
+        if (dialog && !dialog.open) {
+            if (typeof dialog.showModal === 'function') {
+                try { dialog.showModal(); } catch (_) { dialog.setAttribute('open', ''); }
+            } else {
+                dialog.setAttribute('open', '');
+            }
         }
     }
 
@@ -480,12 +706,19 @@ class HatchCard extends i {
         return id && !timerEntityProblem(id, this.hass) ? id : null;
     }
 
+    _deviceTimerReady() {
+        const fw = this._hatchFirmware();
+        return !!(fw.node && fw.parts.turns_off);
+    }
+
     _timerMode() {
         const source = this._config?.timer_source || 'auto';
+        if (source === 'device') return this._deviceTimerReady() ? 'device' : null;
         if (source === 'integration') return this._timerIntegrationEntity() ? 'integration' : null;
         if (source === 'entity') return this._validTimerHelper() ? 'entity' : null;
         if (this._validTimerHelper()) return 'entity';
-        return this._timerIntegrationEntity() ? 'integration' : null;
+        if (this._timerIntegrationEntity()) return 'integration';
+        return this._deviceTimerReady() ? 'device' : null;
     }
 
     _warnTimerSetup() {
@@ -493,6 +726,9 @@ class HatchCard extends i {
         let problem = timerEntityProblem(this._config.timer_entity, this.hass);
         if (!problem && this._config.timer_source === 'integration' && !this._timerIntegrationEntity()) {
             problem = `timer_source is "integration", but the Simple Timer Card integration is not installed (${STC_URL}).`;
+        }
+        if (!problem && this._config.timer_source === 'device' && !this._deviceTimerReady()) {
+            problem = `timer_source is "device", but ${this._config.media_player_entity} is not a Hatch on the ESPHome firmware with its Turns Off sensor and actions (${HF_FIRMWARE_URL}).`;
         }
         if (!problem || this._timerWarning === problem) return;
         this._timerWarning = problem;
@@ -616,6 +852,220 @@ class HatchCard extends i {
         this._stcConn = null;
     }
 
+    // === A Hatch on the ESPHome firmware ===
+
+    _hatchFirmware() {
+        const hass = this.hass;
+        const c = this._config;
+        if (!hass || !c) return { parts: {}, node: null, nodes: [], found: false };
+        const cache = this._hfCache;
+        if (cache && cache.entities === hass.entities && cache.services === hass.services && cache.devices === hass.devices) return cache.value;
+        const value = findHatchFirmware(hass, c.media_player_entity, c.esphome_device);
+        this._hfCache = { entities: hass.entities, services: hass.services, devices: hass.devices, value };
+        return value;
+    }
+
+    _hfState(key) {
+        const id = this._hatchFirmware().parts[key];
+        const st = id ? this.hass.states[id] : null;
+        if (!st || st.state === 'unknown' || st.state === 'unavailable' || st.state === '') return null;
+        return st;
+    }
+
+    _hfTime(key) {
+        const t = Date.parse(this._hfState(key)?.state);
+        return isNaN(t) ? null : t;
+    }
+
+    _hfNumber(key) {
+        const n = Number(this._hfState(key)?.state);
+        return Number.isFinite(n) ? n : null;
+    }
+
+    // Both actions are response-only, so they are called over the websocket.
+    async _hfCall(action, data) {
+        const node = this._hatchFirmware().node;
+        if (!node) throw new Error('No Hatch actions found.');
+        const reply = await this.hass.callWS({
+            type: 'call_service',
+            domain: 'esphome',
+            service: `${node}_${action}`,
+            service_data: data,
+            return_response: true,
+        });
+        return reply?.response ?? {};
+    }
+
+    // One request of the Hatch's page: { status, ok, answer }.
+    async _hfSend(request) {
+        let reply;
+        try {
+            reply = await this._hfCall('hatch_request', { body: JSON.stringify(request) });
+        } catch (err) {
+            console.warn('Hatch Card: hatch_request failed.', err);
+            return { status: 0, ok: false, answer: { ok: false, error: err?.message || String(err) } };
+        }
+        let answer = {};
+        try { answer = JSON.parse(reply?.body || '{}') || {}; } catch (_) {}
+        const status = Number(reply?.status) || 0;
+        return { status, ok: status === 200 && answer.ok !== false, answer };
+    }
+
+    // The touch ring and the schedules, read a piece at a time. A revision
+    // that changes between pieces means the lists changed: read them again.
+    _hfLoad({ force = false } = {}) {
+        const node = this._hatchFirmware().node;
+        if (!node) return Promise.resolve(null);
+        if (this._hfLoading) return this._hfLoading;
+        if (!force && this._hfLists?.node === node && !this._hfLists.error) return Promise.resolve(this._hfLists);
+        this._hfRevCheckedAt = Date.now();
+        this._hfLoading = (async () => {
+            try {
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    let text = '';
+                    let offset = 0;
+                    let rev = null;
+                    let changed = false;
+                    for (let i = 0; i < 200 && offset !== -1; i++) {
+                        const piece = await this._hfCall('hatch_items', { offset });
+                        if (Number(piece.status) !== 200) throw new Error(piece.body || `The Hatch answered ${piece.status}.`);
+                        if (rev !== null && piece.rev !== rev) { changed = true; break; }
+                        rev = piece.rev;
+                        text += piece.data || '';
+                        offset = Number(piece.next);
+                        if (!Number.isFinite(offset)) offset = -1;
+                    }
+                    if (changed) continue;
+                    const lists = JSON.parse(text);
+                    this._hfLists = {
+                        node,
+                        rev: lists.rev ?? rev,
+                        ring: Array.isArray(lists.ring) ? lists.ring : [],
+                        scheds: Array.isArray(lists.scheds) ? lists.scheds : [],
+                        schedRoom: lists.sched_room !== false,
+                        ringRoom: lists.room == null || Number(lists.room) > 0,
+                        stepEvents: lists.step_events === true,
+                        error: null,
+                        at: Date.now(),
+                    };
+                    return this._hfLists;
+                }
+                throw new Error('The lists kept changing.');
+            } catch (err) {
+                console.warn("Hatch Card: could not read the Hatch's favorites and schedules.", err);
+                this._hfLists = { node, rev: null, ring: [], scheds: [], schedRoom: false, error: String(err?.message || err), at: Date.now() };
+                return this._hfLists;
+            } finally {
+                this._hfLoading = null;
+            }
+        })();
+        return this._hfLoading;
+    }
+
+    // Keep the favorites row current: read the lists once, then check the
+    // revision when the Hatch's sensors change and every few minutes.
+    _hfSync() {
+        const c = this._config;
+        if (!c?.show_favorites || !this.hass) return;
+        const fw = this._hatchFirmware();
+        if (!fw.node) return;
+        const st = (key) => (fw.parts[key] ? this.hass.states[fw.parts[key]]?.state : '') ?? '';
+        const key = `${fw.node}|${st('next_schedule')}|${st('next_schedule_name')}|${st('current_favorite')}`;
+        const lists = this._hfLists;
+        const now = Date.now();
+        if (!lists || lists.node !== fw.node) {
+            this._hfWatchKey = key;
+            this._hfLoad({ force: true });
+            return;
+        }
+        if (lists.error) {
+            if (now - lists.at > 30000) this._hfLoad({ force: true });
+            return;
+        }
+        if (key !== this._hfWatchKey || now - (this._hfRevCheckedAt || 0) > 300000) {
+            this._hfWatchKey = key;
+            this._hfCheckRev();
+        }
+    }
+
+    async _hfCheckRev() {
+        if (this._hfLoading) return;
+        this._hfRevCheckedAt = Date.now();
+        try {
+            const reply = await this._hfCall('hatch_items', { offset: -1 });
+            if (reply?.rev !== this._hfLists?.rev) this._hfLoad({ force: true });
+        } catch (_) {}
+    }
+
+    // Turns Off as a timer. Its length is worked out from when the end was
+    // set, and grows or shrinks with the changes made to it since.
+    _deviceTimer() {
+        const end = this._hfTime('turns_off');
+        const now = Date.now();
+        if (!end || end <= now) {
+            if (!end) this._hfEndTrack = null;
+            return null;
+        }
+        let track = this._hfEndTrack;
+        if (!track || track.end !== end) {
+            let total;
+            if (track?.fresh) {
+                total = track.fresh;
+            } else if (track && track.end > now && track.total > 0) {
+                total = track.total + (end - track.end) / 1000;
+            } else {
+                const changed = Date.parse(this._hfState('turns_off')?.last_changed);
+                const from = isNaN(changed) || changed > now ? now : changed;
+                total = (end - from) / 1000;
+            }
+            track = this._hfEndTrack = { end, total: Math.max(1, Math.round(total)) };
+        }
+        const remaining = Math.ceil((end - now) / 1000);
+        return { source: 'device', id: null, remaining, total: Math.max(track.total, remaining), paused: false };
+    }
+
+    _hfTimeZone() {
+        const locale = this.hass?.locale;
+        return locale?.time_zone === 'server' && this.hass?.config?.time_zone ? this.hass.config.time_zone : undefined;
+    }
+
+    _hfTimeFormat(extra = {}) {
+        const opts = { hour: 'numeric', minute: '2-digit', ...extra };
+        const tf = this.hass?.locale?.time_format;
+        if (tf === '12') opts.hour12 = true;
+        else if (tf === '24') opts.hour12 = false;
+        try {
+            return new Intl.DateTimeFormat(this.hass?.locale?.language || this.hass?.language || undefined, opts);
+        } catch (_) {
+            return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+        }
+    }
+
+    // "7:00 PM" today, "tomorrow 6:30 AM", "Tue 7:00 PM".
+    _hfWhen(ms) {
+        const timeZone = this._hfTimeZone();
+        const time = this._hfTimeFormat({ timeZone }).format(new Date(ms));
+        const day = (d) => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+        const now = new Date();
+        const target = day(new Date(ms));
+        if (target === day(now)) return time;
+        if (target === day(new Date(now.getTime() + 86400000))) return `tomorrow ${time}`;
+        const weekday = new Intl.DateTimeFormat(this.hass?.locale?.language || undefined, { weekday: 'short', timeZone }).format(new Date(ms));
+        return `${weekday} ${time}`;
+    }
+
+    // A schedule's start, by the Hatch's clock.
+    _hfClock(h, m) {
+        return this._hfTimeFormat().format(new Date(2023, 0, 1, Number(h) || 0, Number(m) || 0));
+    }
+
+    _hfNextSchedule() {
+        const at = this._hfTime('next_schedule');
+        if (!at) return null;
+        const name = this._hfState('next_schedule_name')?.state || '';
+        return { at, name };
+    }
+
     // This card's timer: the newest running or paused timer that a Hatch card
     // started for the same media player. Finished, cancelled and other timers
     // are left to Simple Timer Card.
@@ -636,6 +1086,7 @@ class HatchCard extends i {
     // { source, id, remaining, total, paused } for the running timer, or null.
     _currentTimer() {
         const mode = this._timerMode();
+        if (mode === 'device') return this._deviceTimer();
         if (mode === 'integration') {
             const item = this._findIntegrationTimer();
             if (!item) return null;
@@ -669,7 +1120,14 @@ class HatchCard extends i {
 
     _updateTimer() {
         if (this._config && this.hass && this._stcSub?.status !== 'pending') this._syncTimerSubscription();
-        const timer = this._config && this.hass ? this._currentTimer() : null;
+        let timer = this._config && this.hass ? this._currentTimer() : null;
+        // A Hatch on the ESPHome firmware says when what is on turns off (a
+        // schedule's length, a favorite's own time, its own timer): show it
+        // when the card's timer isn't running.
+        if (!timer && this._config && this.hass) {
+            const end = this._deviceTimer();
+            if (end) timer = { ...end, source: 'device_end', foreign: true };
+        }
         if (!timer || timer.remaining <= 0) {
             this._activeTimer = null;
             this._timerRemaining = '';
@@ -736,13 +1194,17 @@ class HatchCard extends i {
 
         const volumeLevel = this._getVolumeLevel();
         const volumePercent = Math.round(volumeLevel * 100);
-        const soundMode = mediaState.attributes.sound_mode;
-        const soundIcon = getSoundIcon(soundMode);
+        const soundSource = soundSourceFor(this._config, this.hass);
+        const soundIcon = getSoundIcon(soundSource?.current);
+        const nextSchedule = this._hfNextSchedule();
+        const turnsOff = this._hfTime('turns_off');
         const placeholders = {
             volume: volumePercent,
-            sound: this._soundLabel(mediaState),
+            sound: this._soundLabel(mediaState, soundSource),
             favorite: mediaState.attributes.current_favorite_name || '',
             brightness: hasLight ? brightnessPercent : '',
+            next_schedule: nextSchedule ? `${nextSchedule.name ? `${nextSchedule.name} ` : ''}${this._hfWhen(nextSchedule.at)}` : '',
+            turns_off: turnsOff && turnsOff > Date.now() ? this._hfWhen(turnsOff) : '',
         };
 
         let name = this._config.name;
@@ -778,8 +1240,11 @@ class HatchCard extends i {
                 case 'clock_brightness': return hasLight && this._config.show_clock_brightness;
                 case 'volume_slider': return this._config.show_volume_slider;
                 case 'volume_presets': return this._config.volume_presets && this._config.volume_presets.length > 0;
-                case 'sound': return this._config.show_sound_control && mediaState.attributes.sound_mode_list && mediaState.attributes.sound_mode_list.length > 0;
+                case 'sound': return this._config.show_sound_control && soundSource?.options.length > 0;
+                case 'effect': return this._effectVisible(lightState);
                 case 'scenes': return this._config.show_scenes;
+                case 'favorites': return this._favoritesVisible();
+                case 'schedule': return this._scheduleVisible();
                 case 'timer': return this._config.show_timer && !!this._timerMode();
                 case 'time': return this._config.show_time && !!this._config.time_entity;
                 case 'toddler_lock': return this._config.show_toddler_lock;
@@ -802,9 +1267,10 @@ class HatchCard extends i {
                     ? this._renderVerticalLayout(isOn, lightColor, secondaryInfo, activeIcon, volumePercent, name, showExpandButton)
                     : this._renderHorizontalLayout(isOn, lightColor, secondaryInfo, activeIcon, volumePercent, name, showExpandButton)
                 }
-                ${showExpandedControls ? this._renderExpandedControls(isOn, lightColor, brightness, volumeLevel, mediaState, hasLight) : ''}
+                ${showExpandedControls ? this._renderExpandedControls(isOn, lightColor, brightness, volumeLevel, mediaState, hasLight, soundSource, lightState) : ''}
                 </div>      
             </ha-card>
+            ${this._hfDialog ? this._renderScheduleDialog() : ''}
         `;
     }
 
@@ -896,7 +1362,7 @@ class HatchCard extends i {
         `;
     }
 
-    _renderExpandedControls(isOn, lightColor, brightness, volumeLevel, mediaState, hasLight) {
+    _renderExpandedControls(isOn, lightColor, brightness, volumeLevel, mediaState, hasLight, soundSource, lightState) {
         const showAlways = !this._config.show_expand_button;
         const controlsMap = {
             brightness: {
@@ -916,12 +1382,24 @@ class HatchCard extends i {
                 render: () => this._renderVolumePresetsControl(volumeLevel, lightColor),
             },
             sound: {
-                is_visible: () => this._config.show_sound_control && mediaState.attributes.sound_mode_list && mediaState.attributes.sound_mode_list.length > 0,
-                render: () => this._renderSoundControl(mediaState),
+                is_visible: () => this._config.show_sound_control && soundSource?.options.length > 0,
+                render: () => this._renderSoundControl(soundSource),
+            },
+            effect: {
+                is_visible: () => this._effectVisible(lightState),
+                render: () => this._renderEffectControl(lightState),
             },
             scenes: {
                 is_visible: () => this._config.show_scenes && this._config.scenes && this._config.scenes.length > 0,
                 render: () => this._renderScenesControl(lightColor, hasLight),
+            },
+            favorites: {
+                is_visible: () => this._favoritesVisible(),
+                render: () => this._renderFavoritesControl(lightColor),
+            },
+            schedule: {
+                is_visible: () => this._scheduleVisible(),
+                render: () => this._renderScheduleControl(lightColor),
             },
             timer: {
                 is_visible: () => this._config.show_timer && !!this._timerMode(),
@@ -1043,33 +1521,40 @@ class HatchCard extends i {
         `;
     }
 
-    // The favorite's name when one is playing, else the readable sound name.
-    _soundLabel(mediaState) {
+    // The favorite's name when one is playing, else the sound's name.
+    _soundLabel(mediaState, source) {
         const favorite = mediaState.attributes.current_favorite_name;
         if (favorite) return favorite;
-        return formatSoundName(mediaState.attributes.sound_mode);
+        if (!source) return '';
+        return soundDisplayName(source, source.current);
     }
 
+    // An empty placeholder takes one separator next to it along ("Brown Noise
+    // · {favorite} · 25%" becomes "Brown Noise · 25%"), so no stray dots remain.
     _formatSecondaryInfo(template, values) {
         if (typeof template !== 'string' || template.trim() === '') return '';
-        return template
-            .replace(/\{(volume|sound|favorite|brightness)\}/g, (_, key) => String(values[key] ?? ''))
-            .trim();
+        const EMPTY = '\u0000';
+        const SEP = '\\s*[•·|,–—-]\\s*';
+        let text = template.replace(/\{(volume|sound|favorite|brightness|next_schedule|turns_off)\}/g, (_, key) => {
+            const value = values[key];
+            return value === undefined || value === null || String(value) === '' ? EMPTY : String(value);
+        });
+        if (text.includes(EMPTY)) {
+            text = text
+                .replace(new RegExp(`(?:${SEP})?${EMPTY}(?:%)?`, 'g'), EMPTY)
+                .replace(new RegExp(`${EMPTY}+`, 'g'), EMPTY)
+                .replace(new RegExp(`^\\s*${EMPTY}(?:${SEP})?`), '')
+                .replace(new RegExp(`(?:${SEP})?${EMPTY}`, 'g'), '');
+        }
+        return text.replace(/\s{2,}/g, ' ').trim();
     }
 
-    _renderSoundSelect(mediaState) {
-        const soundListFromAttr = mediaState.attributes.sound_mode_list;
-        if (!soundListFromAttr || !Array.isArray(soundListFromAttr)) {
-            return this._renderWarning("'sound_mode_list' attribute not available.");
-        }
+    _renderSoundSelect(source) {
+        const selectedOption = source.current ?? 'NONE';
+        const values = [...source.options];
+        if (!values.includes(selectedOption)) values.unshift(selectedOption);
 
-        const selectedOption = mediaState.attributes.sound_mode || 'NONE';
-        const fullSoundList = [...soundListFromAttr];
-        if (!fullSoundList.includes(selectedOption)) {
-            fullSoundList.unshift(selectedOption);
-        }
-
-        const groups = soundOptionGroups(fullSoundList);
+        const groups = soundOptionGroups(source, values);
         const stop = (e) => e.stopPropagation();
         const renderOption = (it) => b`<option value="${it.value}" ?selected="${it.value === selectedOption}">${it.label}</option>`;
 
@@ -1078,7 +1563,8 @@ class HatchCard extends i {
                 <select
                     class="sound-select"
                     aria-label="Sound"
-                    @change="${this._handleSoundChange}"
+                    .value="${l(selectedOption)}"
+                    @change="${(e) => this._selectSound(source, e.target.value)}"
                     @mousedown="${stop}"
                     @click="${stop}"
                     @touchstart="${stop}"
@@ -1088,6 +1574,38 @@ class HatchCard extends i {
                         : group.options.map(renderOption))}
                 </select>
                 <ha-icon class="select-arrow" icon="mdi:menu-down"></ha-icon>
+            </div>
+        `;
+    }
+
+    _effectVisible(lightState) {
+        const effects = lightState?.attributes?.effect_list;
+        return !!this._config.show_effect_control && Array.isArray(effects) && effects.length > 0;
+    }
+
+    _renderEffectControl(lightState) {
+        const effects = lightState.attributes.effect_list;
+        const current = lightState.attributes.effect ?? '';
+        const values = current && !effects.includes(current) ? [current, ...effects] : effects;
+        const stop = (e) => e.stopPropagation();
+        return b`
+            <div class="control-row">
+                <ha-icon icon="mdi:creation"></ha-icon>
+                <div class="select-wrapper">
+                    <select
+                        class="sound-select"
+                        aria-label="Light effect"
+                        .value="${l(current)}"
+                        @change="${(e) => this._setEffect(e.target.value)}"
+                        @mousedown="${stop}"
+                        @click="${stop}"
+                        @touchstart="${stop}"
+                    >
+                        ${current ? '' : b`<option value="" selected disabled>Effect</option>`}
+                        ${values.map((effect) => b`<option value="${effect}" ?selected="${effect === current}">${effect}</option>`)}
+                    </select>
+                    <ha-icon class="select-arrow" icon="mdi:menu-down"></ha-icon>
+                </div>
             </div>
         `;
     }
@@ -1265,11 +1783,11 @@ class HatchCard extends i {
         `;
     }
 
-    _renderSoundControl(mediaState) {
+    _renderSoundControl(source) {
         return b`
             <div class="control-row">
                 <ha-icon icon="mdi:music-note"></ha-icon>
-                ${this._renderSoundSelect(mediaState)}
+                ${this._renderSoundSelect(source)}
             </div>
         `;
     }
@@ -1277,9 +1795,11 @@ class HatchCard extends i {
     _renderTimerControl(lightColor) {
         const mode = this._timerMode();
         if (!mode) return b``;
-        const timer = this._activeTimer;
+        // Turns Off of a schedule or favorite is shown on the ring, but it
+        // isn't the card's timer to change.
+        const timer = this._activeTimer && !this._activeTimer.foreign ? this._activeTimer : null;
 
-        if (mode === 'integration' && timer) {
+        if ((mode === 'integration' || mode === 'device') && timer) {
             const step = this._config.timer_step;
             const stepLabel = formatTimerDuration(step);
             const canSubtract = timer.remaining > step * 60;
@@ -1300,12 +1820,14 @@ class HatchCard extends i {
                             @click="${() => this._adjustTimer(step)}"
                             style="--control-color: ${lightColor}"
                         >+${stepLabel}</button>
-                        <button
-                            class="action-button"
-                            aria-label="${timer.paused ? 'Resume timer' : 'Pause timer'}"
-                            @click="${() => this._toggleTimerPause()}"
-                            style="--control-color: ${lightColor}"
-                        ><ha-icon icon="${timer.paused ? 'mdi:play' : 'mdi:pause'}"></ha-icon></button>
+                        ${mode === 'integration' ? b`
+                            <button
+                                class="action-button"
+                                aria-label="${timer.paused ? 'Resume timer' : 'Pause timer'}"
+                                @click="${() => this._toggleTimerPause()}"
+                                style="--control-color: ${lightColor}"
+                            ><ha-icon icon="${timer.paused ? 'mdi:play' : 'mdi:pause'}"></ha-icon></button>
+                        ` : ''}
                         <button
                             class="action-button danger"
                             @click="${() => this._cancelTimer()}"
@@ -1444,6 +1966,718 @@ class HatchCard extends i {
                 </div>
             </div>
         `;
+    }
+
+    // === A Hatch on the ESPHome firmware: favorites, next schedule, schedules ===
+
+    _favoritesVisible() {
+        return !!this._config?.show_favorites && !!this._hatchFirmware().node;
+    }
+
+    _scheduleVisible() {
+        const fw = this._hatchFirmware();
+        return !!this._config?.show_schedule && !!(fw.parts.next_schedule || fw.node);
+    }
+
+    // The touch ring's favorites, in one row that scrolls sideways.
+    _renderFavoritesControl(lightColor) {
+        const fw = this._hatchFirmware();
+        const lists = this._hfLists;
+        const ready = lists && lists.node === fw.node;
+        const current = this._hfNumber('current_favorite');
+        let body;
+        if (!ready) {
+            body = b`<span class="hf-muted">Reading the favorites…</span>`;
+        } else if (lists.error) {
+            body = b`<span class="hf-muted">Couldn't read the favorites.</span>`;
+        } else {
+            const items = lists.ring.map((f, i) => ({ ...f, i })).filter((f) => f.used !== false && f.name != null);
+            body = items.length
+                ? items.map((f) => b`
+                    <button
+                        class="action-button hf-chip ${current === f.i ? 'active' : ''}"
+                        style="--control-color: ${(f.on && hfRgbwColor(f.rgbw)) || lightColor}"
+                        aria-pressed="${current === f.i ? 'true' : 'false'}"
+                        title="Hold to edit"
+                        @pointerdown="${(e) => this._hfChipDown(e, f)}"
+                        @pointermove="${(e) => this._hfChipMove(e)}"
+                        @pointerup="${() => this._hfChipUp()}"
+                        @pointercancel="${() => this._hfChipUp()}"
+                        @pointerleave="${() => this._hfChipUp()}"
+                        @contextmenu="${(e) => { e.preventDefault(); this._hfChipUp(); this._hfHeld = false; this._openScheduleDialog('favorites', f.i); }}"
+                        @click="${() => this._hfChipClick(f)}"
+                    >${f.name}</button>
+                `)
+                : b`<span class="hf-muted">No favorites on the Hatch</span>`;
+        }
+        return b`
+            <div class="control-row hf-favorites">
+                <ha-icon icon="mdi:star-outline"></ha-icon>
+                <div class="hf-chips">${body}</div>
+            </div>
+        `;
+    }
+
+    // The next schedule, with Skip, Start now and Edit; Snooze and Stop while
+    // a wake-up alarm is on.
+    _renderScheduleControl(lightColor) {
+        const fw = this._hatchFirmware();
+        const canAsk = !!fw.node;
+        const snooze = this._hfNumber('alarm_snooze') || 0;
+        const snoozed = this._hfNumber('alarm_snoozed') || 0;
+        const next = this._hfNextSchedule();
+        const iconButton = (icon, label, onClick, disabled = false, cls = '') => b`
+            <button class="action-button icon-button ${cls}" title="${label}" aria-label="${label}" ?disabled="${disabled}"
+                style="--control-color: ${lightColor}" @click="${onClick}">
+                <ha-icon icon="${icon}"></ha-icon>
+            </button>
+        `;
+        let icon = 'mdi:calendar-clock';
+        let title;
+        let sub = '';
+        let buttons;
+        if (canAsk && snooze > 0) {
+            icon = 'mdi:alarm';
+            title = 'Wake-up alarm';
+            sub = 'On now';
+            buttons = b`
+                <button class="action-button" style="--control-color: ${lightColor}" @click="${() => this._hfSendNow({ op: 'snooze' })}">Snooze ${snooze}m</button>
+                ${iconButton('mdi:stop', 'Stop', () => this._hfSendNow({ op: 'off' }))}
+            `;
+        } else if (canAsk && snoozed > 0) {
+            icon = 'mdi:alarm-snooze';
+            title = 'Alarm snoozed';
+            sub = `Back in ${snoozed}m`;
+            buttons = iconButton('mdi:stop', 'Stop', () => this._hfSendNow({ op: 'off' }));
+        } else {
+            const now = Date.now();
+            title = next ? (next.name || 'Next schedule') : 'No schedule coming';
+            if (next) sub = `${this._hfWhen(next.at)} · ${hfRelative(next.at - now)}`;
+            buttons = b`
+                ${next && fw.parts.skip_next ? iconButton('mdi:skip-next', 'Skip next time', () => this._hfPress('skip_next'), false, 'hf-optional') : ''}
+                ${next && fw.parts.start_next ? iconButton('mdi:play', 'Start now', () => this._hfPress('start_next'), next.at - now > HF_START_WINDOW_MS, 'hf-optional') : ''}
+                ${canAsk ? iconButton('mdi:pencil', 'Edit schedules', () => this._openScheduleDialog()) : ''}
+            `;
+        }
+        return b`
+            <div class="control-row hf-schedule">
+                <ha-icon icon="${icon}"></ha-icon>
+                <div class="hf-schedule-text">
+                    <div class="hf-schedule-title">${title}</div>
+                    ${sub ? b`<div class="hf-schedule-sub">${sub}</div>` : ''}
+                </div>
+                <div class="hf-schedule-buttons">${buttons}</div>
+            </div>
+        `;
+    }
+
+    _hfPlay(index) {
+        this._vibrate();
+        this._hfSend({ op: 'play', i: index });
+    }
+
+    _hfSendNow(request) {
+        this._vibrate();
+        this._hfSend(request);
+    }
+
+    _hfPress(key) {
+        const entityId = this._hatchFirmware().parts[key];
+        if (!entityId) return;
+        this._vibrate();
+        this.hass.callService('button', 'press', { entity_id: entityId });
+    }
+
+    // --- The schedules dialog ---
+
+    _openScheduleDialog(tab = 'schedules', favoriteIndex = null) {
+        this._vibrate();
+        this._hfDialog = { tab, view: 'list', draft: null, busy: false, message: '', error: false, confirmDelete: false };
+        this._hfLoad({ force: true }).then((lists) => {
+            if (favoriteIndex == null || !this._hfDialog || lists?.error) return;
+            const favorite = this._hfRing().find((f) => f.i === favoriteIndex);
+            if (favorite) this._hfEditFavorite(favorite);
+        });
+    }
+
+    _closeScheduleDialog() {
+        const dialog = this.shadowRoot?.querySelector('dialog.hf-dialog');
+        if (dialog?.open && typeof dialog.close === 'function') dialog.close();
+        this._hfDialog = null;
+    }
+
+    _hfDialogSet(patch) {
+        if (this._hfDialog) this._hfDialog = { ...this._hfDialog, ...patch };
+    }
+
+    _hfDraftSet(patch, stepPatch) {
+        const d = this._hfDialog?.draft;
+        if (!d) return;
+        const draft = { ...d, ...patch };
+        if (stepPatch) draft.step = { ...d.step, ...stepPatch };
+        this._hfDialogSet({ draft, confirmDelete: false });
+    }
+
+    _hfStepOf(item) {
+        return {
+            on: !!item.on,
+            rgbw: Array.isArray(item.rgbw) ? [...item.rgbw] : [0, 0, 0, 0],
+            b: item.b ?? 10,
+            effect: item.effect || 'none',
+            uri: item.uri || '',
+            vol: item.vol ?? 0,
+            clock: item.clock ?? 0,
+            loop: item.loop !== false,
+        };
+    }
+
+    // An editable copy of a schedule, or a new one that plays the first favorite.
+    _hfDraftFrom(s) {
+        const ring = (this._hfLists?.ring || []).map((f, i) => ({ ...f, i })).filter((f) => f.used !== false && f.name != null);
+        const favorite = !s && ring.length ? ring[0] : null;
+        const source = s || favorite;
+        const ownStep = s ? this._hfStepOf(s) : { on: true, rgbw: [255, 60, 0, 0], b: 10, effect: 'none', uri: '', vol: 0, clock: 0, loop: true };
+        return {
+            rev: this._hfLists?.rev,
+            i: s ? s.i : null,
+            read: s ? { h: s.h, m: s.m, days: s.days } : null,
+            name: s?.name ?? favorite?.name ?? 'Bedtime',
+            h: s?.h ?? 19,
+            m: s?.m ?? 0,
+            days: s?.days ?? 127,
+            minutes: s?.minutes ?? 0,
+            enabled: s ? s.enabled !== false : true,
+            fade_in: s?.fade_in ?? 0,
+            fade_out: s?.fade_out ?? 0,
+            sound_in: s?.sound_in ?? 0,
+            once: !!s?.once,
+            sunrise: !!s?.sunrise,
+            skip: Number(s?.skip) || 0,
+            skipNext: (Number(s?.skip) || 0) > 0,
+            step: source ? this._hfStepOf(source) : ownStep,
+            plan: source?.plan ?? null,
+            ownStep,
+            ownPlan: s?.plan ?? null,
+            plays: favorite ? String(favorite.i) : '',
+        };
+    }
+
+    _hfEdit(schedule) {
+        this._hfDialogSet({ view: 'edit', draft: this._hfDraftFrom(schedule), message: '', error: false, confirmDelete: false });
+    }
+
+    // What a favorite plays (its step and plan) goes into the schedule.
+    _hfPlays(value) {
+        const d = this._hfDialog?.draft;
+        if (!d) return;
+        const f = value === '' ? null : this._hfLists?.ring?.[Number(value)];
+        if (!f) {
+            this._hfDraftSet({ plays: '', step: { ...d.ownStep }, plan: d.ownPlan });
+            return;
+        }
+        this._hfDraftSet({ plays: value, step: this._hfStepOf(f), plan: f.plan ?? null });
+    }
+
+    _hfToggleDay(bit) {
+        const d = this._hfDialog?.draft;
+        if (d) this._hfDraftSet({ days: (Number(d.days) & 127) ^ bit });
+    }
+
+    _hfDraftProblem(d) {
+        if (!String(d.name || '').trim()) return 'Give it a name.';
+        if (!(Number(d.days) & 127)) return 'Pick at least one day.';
+        if (d.step.on && !(d.step.rgbw || []).some((v) => Number(v) > 0)) return 'Pick a light color.';
+        if (!d.step.on && !d.step.uri) return 'Turn the light on, or pick a favorite with a sound.';
+        return null;
+    }
+
+    async _hfAfterReply(result, done) {
+        if (result.ok) {
+            await this._hfLoad({ force: true });
+            this._hfDialogSet({ view: 'list', draft: null, busy: false, message: done, error: false, confirmDelete: false });
+            return true;
+        }
+        if (result.status === 409 && result.answer?.rev == null && result.answer?.error) {
+            this._hfDialogSet({ busy: false, message: result.answer.error, error: true });
+            return false;
+        }
+        if (result.status === 409) {
+            // Places and contents may have changed: start again from the new lists.
+            await this._hfLoad({ force: true });
+            this._hfDialogSet({ view: 'list', draft: null, busy: false, message: 'This changed on the Hatch. Check it and try again.', error: true, confirmDelete: false });
+            return false;
+        }
+        this._hfDialogSet({ busy: false, message: result.answer?.error || "The Hatch didn't take that.", error: true });
+        return false;
+    }
+
+    async _hfSave() {
+        const dialog = this._hfDialog;
+        const d = dialog?.draft;
+        if (!d || dialog.busy) return;
+        const problem = this._hfDraftProblem(d);
+        if (problem) {
+            this._hfDialogSet({ message: problem, error: true });
+            return;
+        }
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
+        const step = this._hfStepRequest(d.step);
+        const request = {
+            op: 'sched_save',
+            rev: d.rev,
+            ...(d.i != null ? { i: d.i } : {}),
+            name: String(d.name).trim().slice(0, 32),
+            h: clamp(d.h, 0, 23),
+            m: clamp(d.m, 0, 59),
+            days: Number(d.days) & 127,
+            minutes: clamp(d.minutes, 0, 1440),
+            enabled: d.enabled !== false,
+            fade_in: d.fade_in,
+            fade_out: d.fade_out,
+            sound_in: d.sound_in,
+            once: d.once,
+            sunrise: d.sunrise,
+            step,
+            ...(d.plan ? { plan: this._hfPlanRequest(d.plan) } : {}),
+        };
+        this._hfDialogSet({ busy: true, message: '', error: false });
+        const saved = await this._hfSend(request);
+        // A save with another time or other days clears the skip on the Hatch.
+        const moved = !!d.read && (request.h !== d.read.h || request.m !== d.read.m || request.days !== d.read.days);
+        if (saved.ok && d.i != null && (d.skipNext !== d.skip > 0 || (d.skipNext && moved))) {
+            const skipped = await this._hfSend({ op: 'sched_skip', i: d.i, times: d.skipNext ? 1 : 0, rev: saved.answer?.rev });
+            await this._hfAfterReply(skipped, 'Saved.');
+            return;
+        }
+        await this._hfAfterReply(saved, 'Saved.');
+    }
+
+    async _hfDelete() {
+        const dialog = this._hfDialog;
+        const d = dialog?.draft;
+        if (!d || d.i == null || dialog.busy) return;
+        if (!dialog.confirmDelete) {
+            this._hfDialogSet({ confirmDelete: true });
+            return;
+        }
+        this._hfDialogSet({ busy: true, message: '', error: false });
+        const op = d.kind === 'favorite' ? 'ring_delete' : 'sched_delete';
+        await this._hfAfterReply(await this._hfSend({ op, i: d.i, rev: d.rev }), 'Deleted.');
+    }
+
+    async _hfSwitchSchedule(schedule, on) {
+        if (this._hfDialog?.busy) return;
+        this._hfDialogSet({ busy: true, message: '', error: false });
+        await this._hfAfterReply(await this._hfSend({ op: 'sched_on', i: schedule.i, on, rev: this._hfLists?.rev }), on ? 'Switched on.' : 'Switched off.');
+    }
+
+    async _hfAlarms(on) {
+        const switchId = this._hatchFirmware().parts.alarms;
+        if (switchId) {
+            this.hass.callService('switch', on ? 'turn_on' : 'turn_off', { entity_id: switchId });
+            return;
+        }
+        this._hfDialogSet({ busy: true, message: '', error: false });
+        const result = await this._hfSend({ op: 'alarms', on });
+        this._hfDialogSet({
+            busy: false,
+            message: result.ok ? (on ? 'Wake-up alarms are back on.' : 'Wake-up alarms are paused.') : (result.answer?.error || "The Hatch didn't take that."),
+            error: !result.ok,
+        });
+    }
+
+    _renderScheduleDialog() {
+        const dialog = this._hfDialog;
+        const fw = this._hatchFirmware();
+        const lists = this._hfLists;
+        const ready = lists && lists.node === fw.node && !this._hfLoading;
+        let body;
+        const favorites = dialog.tab === 'favorites';
+        if (!ready && dialog.view === 'list') {
+            body = b`<div class="hf-muted hf-pad">Reading the Hatch…</div>`;
+        } else if (lists?.error && dialog.view === 'list') {
+            body = b`<div class="hf-message error">Couldn't read the Hatch: ${lists.error}</div>`;
+        } else if (dialog.view === 'edit' && dialog.draft) {
+            body = this._renderScheduleForm(dialog);
+        } else if (dialog.view === 'fav' && dialog.draft) {
+            body = this._renderFavoriteForm(dialog);
+        } else {
+            body = favorites ? this._renderFavoritesList() : this._renderScheduleList(lists, fw);
+        }
+        const editing = dialog.view !== 'list';
+        const title = !editing ? null
+            : dialog.view === 'fav' ? (dialog.draft?.i == null ? 'New favorite' : 'Edit favorite')
+            : (dialog.draft?.i == null ? 'New schedule' : 'Edit schedule');
+        const tab = (key, label) => b`
+            <button class="action-button ${dialog.tab === key ? 'active' : ''}" role="tab" aria-selected="${dialog.tab === key ? 'true' : 'false'}"
+                @click="${() => this._hfDialogSet({ tab: key, message: '', error: false })}">${label}</button>
+        `;
+        return b`
+            <dialog class="hf-dialog" aria-label="${favorites ? 'Favorites' : 'Schedules'}"
+                @close="${() => { this._hfDialog = null; }}"
+                @click="${(e) => { if (e.target === e.currentTarget) this._closeScheduleDialog(); }}">
+                <div class="hf-dialog-inner" tabindex="-1" autofocus>
+                    <div class="hf-head">
+                        ${editing ? b`
+                            <button class="action-button icon-button hf-plain" aria-label="Back" @click="${() => this._hfDialogSet({ view: 'list', draft: null, message: '', error: false })}"><ha-icon icon="mdi:arrow-left"></ha-icon></button>
+                            <div class="hf-title">${title}</div>
+                        ` : b`
+                            <div class="hf-tabs" role="tablist">${tab('schedules', 'Schedules')}${tab('favorites', 'Favorites')}</div>
+                        `}
+                        <button class="action-button icon-button hf-plain" aria-label="Close" @click="${() => this._closeScheduleDialog()}"><ha-icon icon="mdi:close"></ha-icon></button>
+                    </div>
+                    ${dialog.message ? b`<div class="hf-message ${dialog.error ? 'error' : ''}">${dialog.message}</div>` : ''}
+                    ${body}
+                </div>
+            </dialog>
+        `;
+    }
+
+    _renderScheduleList(lists, fw) {
+        const busy = !!this._hfDialog?.busy;
+        const scheds = [...(lists?.scheds || [])].sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m));
+        const lang = this.hass?.locale?.language || this.hass?.language;
+        const alarmSwitch = fw.parts.alarms ? this.hass.states[fw.parts.alarms] : null;
+        const next = this._hfNextSchedule();
+        const now = Date.now();
+        return b`
+            ${next ? b`
+                <div class="hf-next">
+                    <div class="hf-schedule-text">
+                        <div class="hf-schedule-title">Next: ${next.name || 'a schedule'}</div>
+                        <div class="hf-schedule-sub">${this._hfWhen(next.at)} · ${hfRelative(next.at - now)}</div>
+                    </div>
+                    ${fw.parts.skip_next ? b`<button class="action-button" @click="${() => this._hfPress('skip_next')}">Skip</button>` : ''}
+                    ${fw.parts.start_next ? b`<button class="action-button" ?disabled="${next.at - now > HF_START_WINDOW_MS}" @click="${() => this._hfPress('start_next')}">Start now</button>` : ''}
+                </div>
+            ` : ''}
+            <div class="hf-list">
+                ${scheds.length ? scheds.map((s) => {
+                    const details = [s.name, hfDaysLabel(s.days, lang), hfLengthLabel(s.minutes)];
+                    if (s.plan?.wake_alarm) details.push('Alarm');
+                    if (Number(s.skip) > 0) details.push(Number(s.skip) === 1 ? 'Skips next' : `Skips next ${s.skip}`);
+                    if (s.once) details.push('Once');
+                    return b`
+                        <div class="hf-sched ${s.enabled === false ? 'off' : ''}">
+                            <button class="hf-sched-main" @click="${() => this._hfEdit(s)}">
+                                <span class="hf-sched-time">${this._hfClock(s.h, s.m)}</span>
+                                <span class="hf-sched-sub">${details.filter(Boolean).join(' · ')}</span>
+                            </button>
+                            <button class="action-button icon-button hf-plain" aria-label="Play ${s.name} now" ?disabled="${busy}" @click="${() => this._hfPlaySchedule(s)}"><ha-icon icon="mdi:play"></ha-icon></button>
+                            <ha-switch
+                                aria-label="${s.name} on or off"
+                                .checked="${s.enabled !== false}"
+                                ?disabled="${busy}"
+                                @change="${(e) => this._hfSwitchSchedule(s, !!e.target.checked)}"
+                            ></ha-switch>
+                        </div>
+                    `;
+                }) : b`<div class="hf-muted hf-pad">No schedules yet.</div>`}
+            </div>
+            <div class="hf-actions">
+                <button class="action-button" ?disabled="${busy || !lists?.schedRoom}" @click="${() => this._hfEdit(null)}">
+                    <ha-icon icon="mdi:plus"></ha-icon><span>New schedule</span>
+                </button>
+            </div>
+            <div class="hf-foot">
+                ${alarmSwitch ? b`
+                    <label class="hf-check">
+                        <ha-switch .checked="${alarmSwitch.state === 'on'}" @change="${(e) => this._hfAlarms(!!e.target.checked)}"></ha-switch>
+                        <span>Wake-up alarms</span>
+                    </label>
+                ` : b`
+                    <div class="hf-foot-row">
+                        <span>Wake-up alarms</span>
+                        <button class="action-button" ?disabled="${busy}" @click="${() => this._hfAlarms(false)}">Pause</button>
+                        <button class="action-button" ?disabled="${busy}" @click="${() => this._hfAlarms(true)}">Resume</button>
+                    </div>
+                `}
+                <div class="hf-muted">
+                    Fades, sunrise colors, routines and alarm snooze are set on the Hatch's own page${fw.url ? b`: <a href="${fw.url}" target="_blank" rel="noopener noreferrer">open it</a>` : ''}.
+                </div>
+            </div>
+        `;
+    }
+
+    _renderScheduleForm(dialog) {
+        const d = dialog.draft;
+        const busy = !!dialog.busy;
+        const ring = (this._hfLists?.ring || []).map((f, i) => ({ ...f, i })).filter((f) => f.used !== false && f.name != null);
+        const pad = (n) => String(n).padStart(2, '0');
+        const lang = this.hass?.locale?.language || this.hass?.language;
+        const dayFormat = new Intl.DateTimeFormat(lang || undefined, { weekday: 'narrow' });
+        const lengths = HF_LENGTHS.includes(Number(d.minutes)) ? HF_LENGTHS : [...HF_LENGTHS, Number(d.minutes)].sort((a, b) => a - b);
+        return b`
+            <div class="hf-form">
+                <label class="hf-field">
+                    <span>Name</span>
+                    <input class="hf-input" maxlength="32" .value="${l(d.name)}" @input="${(e) => this._hfDraftSet({ name: e.target.value })}">
+                </label>
+                <div class="hf-two">
+                    <label class="hf-field">
+                        <span>Starts</span>
+                        <input class="hf-input" type="time" lang="${this._timeInputLang()}" .value="${l(`${pad(d.h)}:${pad(d.m)}`)}"
+                            @change="${(e) => { const [h, m] = String(e.target.value || '').split(':').map(Number); if (Number.isFinite(h) && Number.isFinite(m)) this._hfDraftSet({ h, m }); }}">
+                    </label>
+                    <label class="hf-field">
+                        <span>Lasts</span>
+                        <select class="hf-input" .value="${l(String(d.minutes))}" @change="${(e) => this._hfDraftSet({ minutes: Number(e.target.value) })}">
+                            ${lengths.map((m) => b`<option value="${m}" ?selected="${Number(d.minutes) === m}">${hfLengthLabel(m)}</option>`)}
+                        </select>
+                    </label>
+                </div>
+                <div class="hf-field">
+                    <span>Days</span>
+                    <div class="hf-days">
+                        ${[0, 1, 2, 3, 4, 5, 6].map((i) => {
+                            const on = !!(Number(d.days) & (1 << i));
+                            const day = new Date(2023, 0, 1 + i);
+                            return b`<button class="action-button ${on ? 'active' : ''}" aria-pressed="${on ? 'true' : 'false'}"
+                                aria-label="${new Intl.DateTimeFormat(lang || undefined, { weekday: 'long' }).format(day)}"
+                                @click="${() => this._hfToggleDay(1 << i)}">${dayFormat.format(day)}</button>`;
+                        })}
+                    </div>
+                </div>
+                <label class="hf-field">
+                    <span>Plays</span>
+                    <select class="hf-input" .value="${l(d.plays)}" @change="${(e) => this._hfPlays(e.target.value)}">
+                        <option value="" ?selected="${d.plays === ''}">${d.i == null ? 'Its own light and sound' : 'What it plays now'}</option>
+                        ${ring.map((f) => b`<option value="${f.i}" ?selected="${d.plays === String(f.i)}">Favorite: ${f.name}</option>`)}
+                    </select>
+                </label>
+                ${this._renderStepFields(d)}
+                ${d.i != null ? b`
+                    <label class="hf-check">
+                        <input type="checkbox" .checked="${l(!!d.skipNext)}" @change="${(e) => this._hfDraftSet({ skipNext: e.target.checked })}">
+                        <span>Skip the next start</span>
+                    </label>
+                ` : ''}
+                ${d.plan?.extra?.length ? b`<div class="hf-muted">A routine: the light and volume here are its first step.</div>` : ''}
+                ${d.plan?.wake_alarm ? b`<div class="hf-muted">A wake-up alarm. Its snooze is set on the Hatch's page.</div>` : ''}
+                <div class="hf-actions">
+                    ${d.i != null ? b`
+                        <button class="action-button danger" ?disabled="${busy}" @click="${() => this._hfDelete()}">${dialog.confirmDelete ? 'Tap again to delete' : 'Delete'}</button>
+                    ` : ''}
+                    <button class="action-button active" ?disabled="${busy}" @click="${() => this._hfSave()}">${busy ? 'Saving…' : 'Save'}</button>
+                </div>
+            </div>
+        `;
+    }
+
+    // The light (on, color, brightness, effect), the sound and the volume of a
+    // schedule's or a favorite's first step.
+    _renderStepFields(d) {
+        const step = d.step;
+        const effects = HF_EFFECTS.some(([value]) => value === step.effect) ? HF_EFFECTS : [...HF_EFFECTS, [step.effect, step.effect]];
+        return b`
+            <div class="hf-field">
+                <label class="hf-check">
+                    <input type="checkbox" .checked="${l(!!step.on)}"
+                        @change="${(e) => this._hfDraftSet({}, e.target.checked && !(step.rgbw || []).some((v) => Number(v) > 0) ? { on: true, rgbw: [255, 60, 0, 0], b: 10 } : { on: e.target.checked })}">
+                    <span>Light</span>
+                </label>
+                ${step.on ? b`
+                    <div class="hf-light">
+                        <input class="hf-color" type="color" aria-label="Light color" .value="${l(hfRgbwToHex(step.rgbw))}"
+                            @input="${(e) => { const rgbw = hfHexToRgbw(e.target.value); if (rgbw) this._hfDraftSet({}, { rgbw }); }}">
+                        <input class="hf-range" type="range" min="1" max="100" aria-label="Brightness" .value="${l(String(step.b))}"
+                            @input="${(e) => this._hfDraftSet({}, { b: Number(e.target.value) })}">
+                        <span class="hf-value">${step.b}%</span>
+                    </div>
+                    <select class="hf-input" aria-label="Light effect" .value="${l(step.effect || 'none')}" @change="${(e) => this._hfDraftSet({}, { effect: e.target.value })}">
+                        ${effects.map(([value, label]) => b`<option value="${value}" ?selected="${(step.effect || 'none') === value}">${label}</option>`)}
+                    </select>
+                ` : ''}
+            </div>
+            <div class="hf-field">
+                <span>Sound${step.uri ? b`: <b class="hf-sound">${hfSoundName(step.uri)}</b>` : ': none'}</span>
+                <div class="hf-light">
+                    <input class="hf-range" type="range" min="0" max="100" aria-label="Volume" .value="${l(String(step.vol))}"
+                        @input="${(e) => this._hfDraftSet({}, { vol: Number(e.target.value) })}">
+                    <span class="hf-value">${step.vol}%</span>
+                </div>
+            </div>
+        `;
+    }
+
+    _hfRing() {
+        return (this._hfLists?.ring || []).map((f, i) => ({ ...f, i })).filter((f) => f.used !== false && f.name != null);
+    }
+
+    _renderFavoritesList() {
+        const busy = !!this._hfDialog?.busy;
+        const ring = this._hfRing();
+        const lists = this._hfLists;
+        return b`
+            <div class="hf-list">
+                ${ring.length ? ring.map((f, n) => {
+                    const details = [];
+                    if (f.on) details.push(`Light ${f.b}%${f.effect && f.effect !== 'none' ? ` · ${hfEffectLabel(f.effect)}` : ''}`);
+                    if (f.uri) details.push(hfSoundName(f.uri));
+                    if (f.uri || f.vol) details.push(`Volume ${f.vol}%`);
+                    if (f.plan?.extra?.length) details.push('Routine');
+                    const swatch = (f.on && hfRgbwColor(f.rgbw)) || 'transparent';
+                    return b`
+                        <div class="hf-sched">
+                            <span class="hf-swatch" style="background: ${swatch}"></span>
+                            <button class="hf-sched-main" @click="${() => this._hfEditFavorite(f)}">
+                                <span class="hf-fav-name">${f.name}</span>
+                                <span class="hf-sched-sub">${details.join(' · ') || 'Nothing on'}</span>
+                            </button>
+                            <button class="action-button icon-button hf-plain" aria-label="Move ${f.name} up" ?disabled="${busy || n === 0}" @click="${() => this._hfMoveFavorite(f, ring[n - 1].i)}"><ha-icon icon="mdi:arrow-up"></ha-icon></button>
+                            <button class="action-button icon-button hf-plain" aria-label="Play ${f.name}" ?disabled="${busy}" @click="${() => this._hfPlay(f.i)}"><ha-icon icon="mdi:play"></ha-icon></button>
+                        </div>
+                    `;
+                }) : b`<div class="hf-muted hf-pad">No favorites yet.</div>`}
+            </div>
+            <div class="hf-actions">
+                <button class="action-button" ?disabled="${busy || !lists?.ringRoom}" @click="${() => this._hfEditFavorite(null)}">
+                    <ha-icon icon="mdi:plus"></ha-icon><span>New favorite</span>
+                </button>
+            </div>
+            <div class="hf-muted">The sound of a favorite, and routines with several steps, are set on the Hatch's own page. A schedule keeps its own copy of a favorite.</div>
+        `;
+    }
+
+    _hfEditFavorite(favorite) {
+        const own = { on: true, rgbw: [255, 60, 0, 0], b: 10, effect: 'none', uri: '', vol: 0, clock: 0, loop: true };
+        const draft = {
+            kind: 'favorite',
+            rev: this._hfLists?.rev,
+            i: favorite ? favorite.i : null,
+            name: favorite?.name ?? 'Night light',
+            step: favorite ? this._hfStepOf(favorite) : own,
+            plan: favorite?.plan ?? null,
+            ownStep: favorite ? this._hfStepOf(favorite) : own,
+            ownPlan: favorite?.plan ?? null,
+            plays: '',
+        };
+        this._hfDialogSet({ tab: 'favorites', view: 'fav', draft, message: '', error: false, confirmDelete: false });
+    }
+
+    _renderFavoriteForm(dialog) {
+        const d = dialog.draft;
+        const busy = !!dialog.busy;
+        const ring = this._hfRing().filter((f) => f.i !== d.i);
+        return b`
+            <div class="hf-form">
+                <label class="hf-field">
+                    <span>Name</span>
+                    <input class="hf-input" maxlength="32" .value="${l(d.name)}" @input="${(e) => this._hfDraftSet({ name: e.target.value })}">
+                </label>
+                ${d.i == null ? b`
+                    <label class="hf-field">
+                        <span>Start from</span>
+                        <select class="hf-input" .value="${l(d.plays)}" @change="${(e) => this._hfPlays(e.target.value)}">
+                            <option value="" ?selected="${d.plays === ''}">A light only</option>
+                            ${ring.map((f) => b`<option value="${f.i}" ?selected="${d.plays === String(f.i)}">A copy of ${f.name}</option>`)}
+                        </select>
+                    </label>
+                ` : ''}
+                ${this._renderStepFields(d)}
+                ${d.plan?.extra?.length ? b`<div class="hf-muted">A routine: the light and volume here are its first step.</div>` : ''}
+                <div class="hf-actions">
+                    ${d.i != null ? b`
+                        <button class="action-button danger" ?disabled="${busy}" @click="${() => this._hfDelete()}">${dialog.confirmDelete ? 'Tap again to delete' : 'Delete'}</button>
+                    ` : ''}
+                    <button class="action-button active" ?disabled="${busy}" @click="${() => this._hfSaveFavorite()}">${busy ? 'Saving…' : 'Save'}</button>
+                </div>
+            </div>
+        `;
+    }
+
+    // The card sends a routine's steps whole, with their event names, so on
+    // firmware with step events it says so: a schedule that takes a favorite's
+    // routine may then drop names the old routine had.
+    _hfPlanRequest(plan) {
+        if (!plan) return null;
+        return this._hfLists?.stepEvents ? { ...plan, step_events: true } : plan;
+    }
+
+    // A step as a request takes it: the light's color and brightness only when it is on.
+    _hfStepRequest(s) {
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
+        const step = {
+            on: !!s.on,
+            effect: s.on ? (s.effect || 'none') : 'none',
+            uri: s.uri || '',
+            vol: clamp(s.vol, 0, 100),
+            clock: clamp(s.clock, 0, 100),
+            loop: s.loop !== false,
+        };
+        if (step.on) {
+            step.rgbw = s.rgbw.map((v) => clamp(v, 0, 255));
+            step.b = clamp(s.b, 1, 100);
+        }
+        return step;
+    }
+
+    async _hfSaveFavorite() {
+        const dialog = this._hfDialog;
+        const d = dialog?.draft;
+        if (!d || dialog.busy) return;
+        const problem = this._hfDraftProblem({ ...d, days: 1 });
+        if (problem) {
+            this._hfDialogSet({ message: problem, error: true });
+            return;
+        }
+        // A favorite's plan has no alarm fields.
+        let plan = null;
+        if (d.plan) {
+            const { wake_alarm, wait_if_playing, snooze_minutes, ...rest } = d.plan;
+            plan = rest;
+        }
+        this._hfDialogSet({ busy: true, message: '', error: false });
+        await this._hfAfterReply(await this._hfSend({
+            op: 'ring_save',
+            rev: d.rev,
+            ...(d.i != null ? { i: d.i } : {}),
+            name: String(d.name).trim().slice(0, 32),
+            step: this._hfStepRequest(d.step),
+            ...(plan ? { plan: this._hfPlanRequest(plan) } : {}),
+        }), 'Saved.');
+    }
+
+    async _hfMoveFavorite(favorite, to) {
+        if (this._hfDialog?.busy) return;
+        this._hfDialogSet({ busy: true, message: '', error: false });
+        await this._hfAfterReply(await this._hfSend({ op: 'ring_move', i: favorite.i, to, rev: this._hfLists?.rev }), 'Moved.');
+    }
+
+    _hfPlaySchedule(schedule) {
+        this._vibrate();
+        this._hfSend({ op: 'play_sched', i: schedule.i });
+    }
+
+    // Hold a favorite to edit it.
+    _hfChipDown(e, favorite) {
+        clearTimeout(this._hfHold);
+        this._hfHeld = false;
+        const x = e.clientX;
+        const y = e.clientY;
+        this._hfHoldAt = { x, y };
+        this._hfHold = setTimeout(() => {
+            this._hfHeld = true;
+            this._openScheduleDialog('favorites', favorite.i);
+        }, 500);
+    }
+
+    _hfChipMove(e) {
+        const at = this._hfHoldAt;
+        if (at && Math.hypot(e.clientX - at.x, e.clientY - at.y) > TAP_MOVE_THRESHOLD) clearTimeout(this._hfHold);
+    }
+
+    _hfChipUp() {
+        clearTimeout(this._hfHold);
+        this._hfHoldAt = null;
+    }
+
+    _hfChipClick(favorite) {
+        if (this._hfHeld) {
+            this._hfHeld = false;
+            return;
+        }
+        this._hfPlay(favorite.i);
     }
 
     _renderToddlerLockControl() {
@@ -1767,16 +3001,33 @@ class HatchCard extends i {
         });
     }
 
-    _handleSoundChange(e) {
-        const newSound = (e.detail && e.detail.value !== undefined) ? e.detail.value : e.target.value;
-        const mediaState = this.hass.states[this._config.media_player_entity];
-        if (newSound && newSound !== mediaState.attributes.sound_mode) {
-            this._vibrate();
-            this.hass.callService("media_player", "select_sound_mode", {
+    // force: scenes send the sound even when it is already selected, which
+    // starts playback on a stopped Hatch.
+    _selectSound(source, value, { force = false } = {}) {
+        if (!source || !value || (!force && value === source.current)) return;
+        this._vibrate();
+        if (source.kind === 'select') {
+            this.hass.callService(source.domain === 'input_select' ? 'input_select' : 'select', 'select_option', {
+                entity_id: source.entityId,
+                option: value,
+            });
+        } else if (source.kind === 'source') {
+            this.hass.callService('media_player', 'select_source', {
                 entity_id: this._config.media_player_entity,
-                sound_mode: newSound,
+                source: value,
+            });
+        } else {
+            this.hass.callService('media_player', 'select_sound_mode', {
+                entity_id: this._config.media_player_entity,
+                sound_mode: value,
             });
         }
+    }
+
+    _setEffect(effect) {
+        if (!effect || !this._config.light_entity) return;
+        this._vibrate();
+        this.hass.callService('light', 'turn_on', { entity_id: this._config.light_entity, effect });
     }
 
     _toggleToddlerLock() {
@@ -1831,6 +3082,11 @@ class HatchCard extends i {
             });
             return;
         }
+        if (mode === 'device') {
+            this._hfEndTrack = { end: null, total: 0, fresh: minutes * 60 };
+            await this._hfSend({ op: 'timer', minutes: Math.round(minutes) });
+            return;
+        }
         if (mode !== 'integration') return;
 
         const existing = this._findIntegrationTimer();
@@ -1868,8 +3124,7 @@ class HatchCard extends i {
     _timerIcon() {
         const isIcon = (v) => typeof v === 'string' && /^[\w-]+:[\w-]+$/.test(v);
         if (isIcon(this._userProvidedIcon)) return this._userProvidedIcon;
-        const media = this.hass.states[this._config.media_player_entity];
-        const soundIcon = getSoundIcon(media?.attributes?.sound_mode);
+        const soundIcon = getSoundIcon(soundSourceFor(this._config, this.hass)?.current);
         if (soundIcon) return soundIcon;
         return isIcon(this._config.icon) ? this._config.icon : null;
     }
@@ -1940,7 +3195,16 @@ class HatchCard extends i {
 
     _adjustTimer(minutes) {
         const timer = this._activeTimer;
-        if (!timer || timer.source !== 'integration') return;
+        if (!timer || timer.foreign) return;
+        if (timer.source === 'device') {
+            // The Hatch's timer is set again, from now.
+            const left = Math.round(timer.remaining / 60) + minutes;
+            if (left < 1) return;
+            this._vibrate();
+            this._hfSend({ op: 'timer', minutes: left });
+            return;
+        }
+        if (timer.source !== 'integration') return;
         this._vibrate();
         const duration = this._formatDurationForService(Math.abs(minutes) * 60);
         this._callTimerService(minutes > 0 ? 'add_time' : 'subtract_time', { timer_id: timer.id, duration });
@@ -1956,8 +3220,10 @@ class HatchCard extends i {
     _cancelTimer() {
         this._vibrate();
         const timer = this._activeTimer;
-        if (!timer) return;
-        if (timer.source === 'entity') {
+        if (!timer || timer.foreign) return;
+        if (timer.source === 'device') {
+            this._hfSend({ op: 'timer', minutes: 0 });
+        } else if (timer.source === 'entity') {
             this.hass.callService('timer', 'cancel', { entity_id: timer.id });
         } else {
             this._callTimerService('cancel_timer', { timer_id: timer.id });
@@ -2015,7 +3281,7 @@ class HatchCard extends i {
             this.hass.callService("media_player", "volume_set", { entity_id: this._config.media_player_entity, volume_level: 0 });
         } else {
             if (scene.sound_mode) {
-                this.hass.callService("media_player", "select_sound_mode", { entity_id: this._config.media_player_entity, sound_mode: scene.sound_mode });
+                this._selectSound(soundSourceFor(this._config, this.hass), scene.sound_mode, { force: true });
             }
             if (scene.volume !== undefined && scene.volume !== null && scene.volume !== '') {
                 const volume = parseFloat(scene.volume) / 100;
@@ -2042,8 +3308,8 @@ class HatchCard extends i {
         const lightState = c.light_entity ? this.hass?.states?.[c.light_entity] : null;
         const hasLight = !!lightState;
         const lightOn = hasLight && lightState.state === 'on';
-        const mediaState = c.media_player_entity ? this.hass?.states?.[c.media_player_entity] : null;
-        const soundModes = mediaState?.attributes?.sound_mode_list;
+        c.media_player_entity ? this.hass?.states?.[c.media_player_entity] : null;
+        const soundSource = soundSourceFor(c, this.hass);
         const controls = Array.isArray(c.controls_order) ? c.controls_order : [];
         let rows = 0;
         for (const key of controls) {
@@ -2062,7 +3328,10 @@ class HatchCard extends i {
                     enabled = Array.isArray(c.volume_presets) && c.volume_presets.length > 0;
                     break;
                 case 'sound':
-                    enabled = !!c.show_sound_control && Array.isArray(soundModes) && soundModes.length > 0;
+                    enabled = !!c.show_sound_control && soundSource?.options.length > 0;
+                    break;
+                case 'effect':
+                    enabled = hasLight && this._effectVisible(lightState);
                     break;
                 case 'scenes':
                     if (!!c.show_scenes && Array.isArray(c.scenes) && c.scenes.length > 0) {
@@ -2072,6 +3341,12 @@ class HatchCard extends i {
                     break;
                 case 'timer':
                     enabled = !!c.show_timer && !!this._timerMode();
+                    break;
+                case 'favorites':
+                    enabled = this._favoritesVisible();
+                    break;
+                case 'schedule':
+                    enabled = this._scheduleVisible();
                     break;
                 case 'time':
                     enabled = !!c.show_time && !!c.time_entity;
@@ -2107,9 +3382,11 @@ class HatchCard extends i {
         }
         const extra = this._countAlwaysVisibleControlRows();
         if (isVertical) {
+            // On its own a vertical card is three rows; with controls below,
+            // its header shrinks to two rows and each control adds one.
             return {
-                rows: 3 + extra,
-                min_rows: 3,
+                rows: extra ? 2 + extra : 3,
+                min_rows: extra ? 2 : 3,
                 columns: 6,
                 min_columns: 6,
             };
@@ -2123,7 +3400,7 @@ class HatchCard extends i {
     }
 
     static get styles() {
-        return i$3`
+        return i$4`
             /*
              * Controls follow Home Assistant's theme tokens, mirroring the
              * built-in tile card features (ha-control-slider/button/select).
@@ -2134,7 +3411,7 @@ class HatchCard extends i {
             :host {
                 display: block;
             }
-            ha-card {
+            ha-card, .hf-dialog {
                 --_control-height: var(--hatch-control-height, 42px);
                 --_control-radius: var(--hatch-control-border-radius, var(--ha-card-features-border-radius, var(--ha-border-radius-lg, 12px)));
                 --_control-neutral: var(--hatch-control-background, var(--disabled-color, #bdbdbd));
@@ -2149,6 +3426,8 @@ class HatchCard extends i {
                 --_font-size-l: var(--ha-font-size-l, 16px);
                 --_font-weight-normal: var(--ha-font-weight-normal, 400);
                 --_font-weight-medium: var(--ha-font-weight-medium, 500);
+            }
+            ha-card {
                 position: relative;
                 transition: all var(--animation-duration, 250ms) ease-in-out;
                 display: flex;
@@ -2159,7 +3438,7 @@ class HatchCard extends i {
                 padding: 0;
                 background: var(--ha-card-background, var(--card-background-color));
             }
-            .grid { display: grid; grid-template-columns: 1fr; padding: 0; margin: -1px 0; }
+            .grid { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; margin: -1px 0; }
             .horizontal-layout { padding: 0 8px; min-height: 56px; }
             .horizontal-layout.expanded { height: auto; }
             .content-wrapper {
@@ -2362,9 +3641,11 @@ class HatchCard extends i {
                 padding-top: 0;
                 padding-bottom: 0;
             }
+            /* The vertical header (120px) fills two Sections grid rows, so its
+               always-visible controls start on the third row. */
             .vertical-layout .expanded-controls.always-visible {
-                margin-top: 3px;
-                margin-bottom: 4px;
+                margin-top: 7px;
+                margin-bottom: 0;
                 padding: 0;
                 position: relative;
                 z-index: 1;
@@ -2698,11 +3979,265 @@ class HatchCard extends i {
                 font-weight: var(--_font-weight-medium);
                 font-size: var(--_font-size-m);
             }
+            /* A Hatch on the ESPHome firmware: favorites, next schedule and
+               the schedules dialog. */
+            .hf-muted {
+                color: var(--secondary-text-color);
+                font-size: var(--_font-size-m);
+            }
+            .hf-pad { padding: 12px 4px; }
+            .hf-chips {
+                flex: 1;
+                min-width: 0;
+                display: flex;
+                align-items: center;
+                gap: var(--_control-gap);
+                overflow-x: auto;
+                scrollbar-width: none;
+                -webkit-overflow-scrolling: touch;
+            }
+            .hf-chips::-webkit-scrollbar { display: none; }
+            /* Chips share the row like the other buttons; when they don't fit, the row scrolls. */
+            .action-button.hf-chip {
+                flex: 1 0 auto;
+                min-width: 72px;
+                white-space: nowrap;
+            }
+            .hf-schedule-text {
+                flex: 1;
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+            .hf-schedule-title, .hf-schedule-sub {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .hf-schedule-title {
+                color: var(--primary-text-color);
+                font-size: var(--_font-size-m);
+                font-weight: var(--_font-weight-medium);
+            }
+            .hf-schedule-sub {
+                color: var(--secondary-text-color);
+                font-size: var(--_font-size-s);
+            }
+            .hf-schedule-buttons {
+                display: flex;
+                gap: var(--_control-gap);
+                flex-shrink: 0;
+            }
+            .hf-schedule-buttons .action-button { flex: 0 0 auto; }
+            .expanded-controls { container-type: inline-size; }
+            /* Narrow cards keep Edit; Skip and Start now are in the dialog. */
+            @container (max-width: 300px) {
+                .hf-schedule .hf-optional { display: none; }
+            }
+            .hf-favorites .hf-chip { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+            .hf-tabs {
+                flex: 1;
+                display: flex;
+                gap: 6px;
+            }
+            .hf-tabs .action-button { flex: 0 0 auto; }
+            .hf-swatch {
+                width: 14px;
+                height: 14px;
+                border-radius: 50%;
+                flex-shrink: 0;
+                box-shadow: inset 0 0 0 1px var(--divider-color, rgba(0, 0, 0, 0.2));
+            }
+            .hf-fav-name { font-size: var(--_font-size-l); }
+            .hf-sound { font-weight: var(--_font-weight-medium); color: var(--primary-text-color); }
+            .hf-dialog-inner:focus { outline: none; }
+            .hf-next {
+                display: flex;
+                align-items: center;
+                gap: var(--_control-gap);
+                padding: 8px 12px;
+                border-radius: var(--_control-radius);
+                background-color: color-mix(in srgb, var(--_control-neutral) var(--_control-bg-amount), transparent);
+            }
+            .hf-next .hf-schedule-text { font-size: var(--_font-size-m); }
+            .hf-next .action-button { flex: 0 0 auto; }
+            .hf-dialog {
+                width: min(440px, calc(100vw - 32px));
+                max-height: min(86vh, 760px);
+                padding: 0;
+                border: none;
+                border-radius: var(--ha-dialog-border-radius, 24px);
+                background: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
+                color: var(--primary-text-color);
+                font-family: var(--_font-family);
+                box-shadow: var(--ha-box-shadow-l, 0 8px 32px rgba(0, 0, 0, 0.3));
+                overflow: auto;
+            }
+            .hf-dialog::backdrop { background: var(--mdc-dialog-scrim-color, rgba(0, 0, 0, 0.32)); }
+            .hf-dialog-inner {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                padding: 12px 16px 16px;
+            }
+            .hf-head {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .hf-title {
+                flex: 1;
+                font-size: var(--ha-font-size-xl, 20px);
+                font-weight: var(--_font-weight-normal);
+            }
+            .action-button.hf-plain { background: none; }
+            .hf-message {
+                padding: 8px 12px;
+                border-radius: var(--_control-radius);
+                background: color-mix(in srgb, var(--success-color, #43a047) 15%, transparent);
+                font-size: var(--_font-size-m);
+            }
+            .hf-message.error { background: color-mix(in srgb, var(--error-color, #db4437) 15%, transparent); }
+            .hf-list {
+                display: flex;
+                flex-direction: column;
+            }
+            .hf-sched {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                border-bottom: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+            }
+            .hf-sched:last-child { border-bottom: none; }
+            .hf-sched.off .hf-sched-time { color: var(--secondary-text-color); }
+            .hf-sched-main {
+                flex: 1;
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 2px;
+                padding: 10px 4px;
+                background: none;
+                border: none;
+                color: inherit;
+                font: inherit;
+                text-align: left;
+                cursor: pointer;
+            }
+            .hf-sched-time { font-size: var(--ha-font-size-xl, 20px); }
+            .hf-sched-sub {
+                color: var(--secondary-text-color);
+                font-size: var(--_font-size-m);
+            }
+            .hf-actions {
+                display: flex;
+                gap: var(--_control-gap);
+            }
+            .hf-foot {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                padding-top: 8px;
+                border-top: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+            }
+            .hf-foot-row {
+                display: flex;
+                align-items: center;
+                gap: var(--_control-gap);
+            }
+            .hf-foot-row > span { flex: 1; }
+            .hf-foot-row .action-button { flex: 0 0 auto; }
+            .hf-foot a { color: var(--primary-color); }
+            .hf-form {
+                display: flex;
+                flex-direction: column;
+                gap: 14px;
+            }
+            .hf-field {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                font-size: var(--_font-size-m);
+                color: var(--secondary-text-color);
+            }
+            .hf-two {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+            .hf-input {
+                height: var(--_control-height);
+                box-sizing: border-box;
+                width: 100%;
+                padding: 0 12px;
+                border: none;
+                border-radius: var(--_control-radius);
+                background-color: color-mix(in srgb, var(--_control-neutral) var(--_control-bg-amount), transparent);
+                color: var(--primary-text-color);
+                font-family: var(--_font-family);
+                font-size: var(--_font-size-l);
+                color-scheme: light dark;
+            }
+            .hf-input:focus-visible { outline: 2px solid var(--_focus-color); }
+            select.hf-input {
+                -webkit-appearance: none;
+                appearance: none;
+                padding-right: 40px;
+                cursor: pointer;
+                background-image:
+                    linear-gradient(45deg, transparent 50%, var(--secondary-text-color) 50%),
+                    linear-gradient(135deg, var(--secondary-text-color) 50%, transparent 50%);
+                background-position: calc(100% - 21px) 50%, calc(100% - 16px) 50%;
+                background-size: 5px 5px;
+                background-repeat: no-repeat;
+            }
+            .hf-input option { background-color: var(--card-background-color, #fff); color: var(--primary-text-color); }
+            .hf-days {
+                display: grid;
+                grid-template-columns: repeat(7, 1fr);
+                gap: 6px;
+            }
+            .hf-days .action-button { padding: 0; }
+            .hf-light {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+            .hf-color {
+                width: var(--_control-height);
+                height: var(--_control-height);
+                padding: 0;
+                border: none;
+                border-radius: var(--_control-radius);
+                background: none;
+                cursor: pointer;
+                flex-shrink: 0;
+            }
+            .hf-range {
+                flex: 1;
+                accent-color: var(--primary-color);
+            }
+            .hf-value {
+                min-width: 40px;
+                text-align: right;
+                color: var(--primary-text-color);
+            }
+            .hf-check {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                color: var(--primary-text-color);
+                font-size: var(--_font-size-m);
+                cursor: pointer;
+            }
+            .hf-check input { width: 18px; height: 18px; accent-color: var(--primary-color); }
         `;
     }
 }
 
-class HatchCardEditor extends i {
+class HatchCardEditor extends i$1 {
     static get properties() {
         return {
             hass: {},
@@ -2907,8 +4442,11 @@ class HatchCardEditor extends i {
             show_brightness_control: false,
             show_timer: false,
             show_scenes: false,
+            show_schedule: false,
+            show_favorites: false,
             show_expand_button: false,
             show_brightness_when_off: false,
+            show_effect_control: false,
             haptic: true,
             volume_click_control: true,
             animation_duration: 250,
@@ -2924,9 +4462,7 @@ class HatchCardEditor extends i {
             show_time: false,
             show_battery_indicator: false,
             show_battery_percentage: true,
-            controls_order: [
-                'brightness', 'clock_brightness', 'volume_slider', 'volume_presets', 'sound', 'scenes', 'timer', 'time', 'toddler_lock'
-            ],
+            controls_order: DEFAULT_CONTROLS_ORDER,
         };
     }
 
@@ -3028,9 +4564,8 @@ class HatchCardEditor extends i {
         if (!this._config) return b`<div>No configuration</div>`;
 
         const hasLight = !!this._config.light_entity;
-        const currentMediaPlayer = this._config?.media_player_entity;
-        const baseSoundModes = currentMediaPlayer && this.hass.states[currentMediaPlayer] 
-            ? this.hass.states[currentMediaPlayer].attributes.sound_mode_list || [] : [];
+        const sceneSoundSource = soundSourceFor(this._config, this.hass);
+        const baseSoundModes = sceneSoundSource ? sceneSoundSource.options : [];
 
         const basicSchema = [
             {
@@ -3048,6 +4583,12 @@ class HatchCardEditor extends i {
                 name: "light_entity",
                 label: "Light Entity (Optional)",
                 selector: { entity: { domain: "light" } }
+            },
+            {
+                name: "sound_entity",
+                label: "Sound Entity (Optional)",
+                helper: "A select with the sounds, for speakers without sound modes, such as a Hatch on the ESPHome firmware.",
+                selector: { entity: { domain: ["select", "input_select"] } }
             },
             {
                 name: "icon",
@@ -3121,8 +4662,11 @@ class HatchCardEditor extends i {
         const timerSource = this._config.timer_source || 'auto';
         const helperProblem = timerEntityProblem(this._config.timer_entity, this.hass);
         const validHelper = !!this._config.timer_entity && !helperProblem;
+        const firmware = findHatchFirmware(this.hass, this._config.media_player_entity, this._config.esphome_device);
+        const deviceTimer = !!(firmware.node && firmware.parts.turns_off);
         const usesHelper = timerSource === 'entity' || (timerSource === 'auto' && validHelper);
-        const showEndActions = !usesHelper && (!!timerIntegration || timerSource === 'integration');
+        const usesDevice = timerSource === 'device' || (timerSource === 'auto' && !validHelper && !timerIntegration && deviceTimer);
+        const showEndActions = !usesHelper && !usesDevice && (!!timerIntegration || timerSource === 'integration');
         const endActions = normalizeTimerEndActions(this._config.timer_end_actions, hasLight);
         const endLightColor = Array.isArray(this._config.timer_end_light_color)
             ? this._config.timer_end_light_color
@@ -3134,14 +4678,15 @@ class HatchCardEditor extends i {
                 name: "timer_source",
                 required: true,
                 label: "Timer source",
-                helper: "Auto uses the timer helper if you pick one, otherwise the Simple Timer Card integration.",
+                helper: "Auto uses the timer helper if you pick one, otherwise the Simple Timer Card integration, otherwise the Hatch's own timer (ESPHome firmware).",
                 selector: { select: { mode: "dropdown", options: [
                     { value: "auto", label: "Auto" },
                     { value: "integration", label: "Simple Timer Card integration" },
                     { value: "entity", label: "Timer helper" },
+                    ...(deviceTimer || timerSource === 'device' ? [{ value: "device", label: "The Hatch's own timer (ESPHome firmware)" }] : []),
                 ] } },
             },
-            ...(timerSource !== 'integration' ? [{
+            ...(timerSource !== 'integration' && timerSource !== 'device' ? [{
                 name: "timer_entity",
                 label: "Timer helper (Optional)",
                 selector: { entity: { domain: "timer" } },
@@ -3192,7 +4737,7 @@ class HatchCardEditor extends i {
         };
 
         const basicContent = b`
-            <div class="form-block" data-search-text="name media player entity light entity default icon user photo url">
+            <div class="form-block" data-search-text="name media player entity light entity sound entity select default icon user photo url">
                 ${this._form(basicSchema)}
             </div>
         `;
@@ -3202,8 +4747,8 @@ class HatchCardEditor extends i {
                 layout: this._config.layout || 'horizontal',
                 ...(hasLight ? { background_mode: this._config.background_mode || 'full' } : {}),
             })}
-            ${this._tf({ id: 'secondary_info', label: 'Secondary Info (Optional)', value: this._config?.secondary_info !== undefined ? this._config.secondary_info : 'Volume {volume}%', helper: 'Placeholders: {volume}, {sound}, {favorite}, {brightness}' })}
-            ${this._tf({ id: 'controls_order', label: 'Expanded Controls Order (Optional)', value: (this._config?.controls_order || ['brightness', 'clock_brightness', 'volume_slider', 'volume_presets', 'sound', 'scenes', 'timer', 'time', 'toddler_lock']).join(', '), helper: 'Comma-separated list of control keys.' })}
+            ${this._tf({ id: 'secondary_info', label: 'Secondary Info (Optional)', value: this._config?.secondary_info !== undefined ? this._config.secondary_info : 'Volume {volume}%', helper: `Placeholders: {volume}, {sound}, {favorite}, {brightness}${firmware.found ? ', {next_schedule}, {turns_off}' : ''}` })}
+            ${this._tf({ id: 'controls_order', label: 'Expanded Controls Order (Optional)', value: (this._config?.controls_order || DEFAULT_CONTROLS_ORDER).join(', '), helper: 'Comma-separated list of control keys.' })}
         `;
 
         const controlsContent = b`
@@ -3215,10 +4760,18 @@ class HatchCardEditor extends i {
                 ${hasLight ? b`
                     <label class="switch-wrapper"><ha-switch id="show_brightness_control" .checked="${this._config?.show_brightness_control === true}" @change="${this._valueChanged}"></ha-switch><div class="switch-label"><span>Show Brightness Control</span></div></label>
                     <label class="switch-wrapper"><ha-switch id="show_brightness_when_off" .checked="${this._config?.show_brightness_when_off === true}" @change="${this._valueChanged}"></ha-switch><div class="switch-label"><span>Show Brightness When Off</span></div></label>
+                    <label class="switch-wrapper"><ha-switch id="show_effect_control" .checked="${this._config?.show_effect_control === true}" @change="${this._valueChanged}"></ha-switch><div class="switch-label"><span>Show Effect Control</span><div class="switch-description">For lights that have effects</div></div></label>
                 ` : ''}
                 <label class="switch-wrapper"><ha-switch id="show_timer" .checked="${this._config?.show_timer === true}" @change="${this._valueChanged}"></ha-switch><div class="switch-label"><span>Show Timer Control</span></div></label>
                 <label class="switch-wrapper"><ha-switch id="show_scenes" .checked="${this._config?.show_scenes === true}" @change="${this._valueChanged}"></ha-switch><div class="switch-label"><span>Show Scene Control</span></div></label>
+                ${firmware.found || this._config.show_schedule || this._config.show_favorites ? b`
+                    <label class="switch-wrapper"><ha-switch id="show_schedule" .checked="${this._config?.show_schedule === true}" @change="${this._valueChanged}"></ha-switch><div class="switch-label"><span>Show Next Schedule</span><div class="switch-description">Skip, start now and edit the Hatch's schedules (ESPHome firmware)</div></div></label>
+                    <label class="switch-wrapper"><ha-switch id="show_favorites" .checked="${this._config?.show_favorites === true}" @change="${this._valueChanged}"></ha-switch><div class="switch-label"><span>Show Favorites</span><div class="switch-description">The Hatch's touch-ring favorites (ESPHome firmware)</div></div></label>
+                ` : ''}
             </div>
+            ${(firmware.found && !firmware.node && firmware.nodes.length > 1) || this._config.esphome_device ? b`
+                ${this._tf({ id: 'esphome_device', label: 'ESPHome device name', value: this._config.esphome_device || '', helper: `The name in the Hatch's actions, such as ${firmware.nodes[0] || 'hatch_a1b2c3'} in esphome.${firmware.nodes[0] || 'hatch_a1b2c3'}_hatch_request. Found: ${firmware.nodes.join(', ') || 'none'}.` })}
+            ` : ''}
         `;
 
         const deviceControlsContent = b`
@@ -3274,6 +4827,11 @@ class HatchCardEditor extends i {
                     With a timer helper, the card starts and cancels the timer. To do something when it ends, use an automation on <code>timer.finished</code>.
                 </div>
             ` : ''}
+            ${usesDevice ? b`
+                <div class="note" data-search-text="timer hatch own timer esphome device">
+                    The Hatch's own timer turns everything off when it ends, even if Home Assistant or the Wi-Fi is down. End actions don't apply.
+                </div>
+            ` : ''}
             ${showEndActions ? b`
                 <div class="form-block" data-search-text="timer end actions turn off light stop sound color volume step">
                     ${this._form(timerEndSchema, {
@@ -3327,7 +4885,7 @@ class HatchCardEditor extends i {
                                             <ha-form
                                                 .hass=${this.hass}
                                                 .data=${{ sound_mode: scene.sound_mode || '' }}
-                                                .schema=${[{ name: 'sound_mode', label: 'Sound', selector: { select: { mode: 'dropdown', options: sceneSoundModes.map((m) => ({ value: m, label: soundGroup(m) ? `${soundGroup(m).label}: ${formatSoundName(m)}` : formatSoundName(m) })) } } }]}
+                                                .schema=${[{ name: 'sound_mode', label: 'Sound', selector: { select: { mode: 'dropdown', options: sceneSoundModes.map((m) => ({ value: m, label: sceneSoundSource?.readable && soundGroup(m) ? `${soundGroup(m).label}: ${formatSoundName(m)}` : soundDisplayName(sceneSoundSource, m) })) } } }]}
                                                 .computeLabel=${(field) => field.label}
                                                 @value-changed=${(e) => this._setSceneValue(index, 'sound_mode', e.detail?.value?.sound_mode || null)}
                                             ></ha-form>
@@ -3361,7 +4919,7 @@ class HatchCardEditor extends i {
     }
 
     static get styles() {
-        return i$3`
+        return i$4`
             .card-config { display: flex; flex-direction: column; gap: 8px; }
             .editor-toolbar { padding: 4px 0 8px; }
             .editor-search { width: 100%; }

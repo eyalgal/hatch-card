@@ -1,17 +1,19 @@
 {
   "name": "hatch-card",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Sound, light and a sleep timer for any speaker or sound machine. Built for and tested on the Hatch Rest.",
   "type": "module",
   "main": "hatch-card.js",
   "scripts": {
-    "build": "rollup -c"
+    "build": "rollup -c",
+    "test": "npm run build && node --test tests/*.test.mjs"
   },
   "author": "eyalgal",
   "license": "MIT",
   "devDependencies": {
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@rollup/plugin-terser": "^0.4.4",
+    "jsdom": "^26.1.0",
     "rollup": "^4.56.0"
   },
   "dependencies": {

@@ -393,6 +393,7 @@ const FW = {
 const LISTS = {
   rev: 12,
   room: 7,
+  step_events: true,
   ring: [
     { used: true, name: "Brown noise", on: false, rgbw: [0, 0, 0, 255], b: 30, effect: "none", uri: "hatch-library:///Downloaded/RIOT_BrownNoise.wav", vol: 30, clock: 0, loop: true,
       plan: { child_lock: false, wake_alarm: false, wait_if_playing: false, snooze_minutes: 0, timing: { end: 1, seconds: 1800, tap: 0, fade_seconds: 1 }, extra: [] } },
@@ -596,8 +597,8 @@ test("ESPHome Hatch: edit, skip, switch, add and delete schedules", async () => 
     op: "sched_save", rev: 12, i: 0, name: "Wake up", h: 7, m: 15, days: 126, minutes: 30, enabled: true,
     fade_in: 10, fade_out: 0, sound_in: 5, once: false, sunrise: true,
     step: { on: true, effect: "none", uri: "hatch-library:///Sleep_Sounds/Ocean.wav", vol: 15, clock: 0, loop: true, rgbw: [0, 255, 0, 0], b: 5 },
-    plan: LISTS.scheds[1].plan,
-  }, "the whole schedule is sent back, with the alarm plan as it was");
+    plan: { ...LISTS.scheds[1].plan, step_events: true },
+  }, "the whole schedule is sent back, with the alarm plan as it was and step events acknowledged");
   assert.deepEqual(skip, { op: "sched_skip", i: 0, times: 1, rev: 13 }, "the skip uses the revision of the save");
 
   // A schedule that already skips keeps skipping when its time changes.
@@ -622,7 +623,7 @@ test("ESPHome Hatch: edit, skip, switch, add and delete schedules", async () => 
   assert.equal(created.i, undefined, "no number for a new schedule");
   assert.equal(created.name, "Brown noise");
   assert.deepEqual(created.step, { on: false, effect: "none", uri: LISTS.ring[0].uri, vol: 30, clock: 0, loop: true });
-  assert.deepEqual(created.plan, LISTS.ring[0].plan);
+  assert.deepEqual(created.plan, { ...LISTS.ring[0].plan, step_events: true });
 
   // A conflict reloads the lists and goes back to them.
   conflict = true;
@@ -689,7 +690,7 @@ test("ESPHome Hatch: edit, move, add and delete favorites; play a schedule now",
   assert.deepEqual(requests.at(-1), {
     op: "ring_save", rev: 12, i: 0, name: "Brown noise soft",
     step: { on: true, effect: "candle", uri: LISTS.ring[0].uri, vol: 30, clock: 0, loop: true, rgbw: [0, 0, 0, 255], b: 30 },
-    plan,
+    plan: { ...plan, step_events: true },
   }, "the whole favorite, its plan without the alarm fields");
 
   // The Favorites tab: move one up.
@@ -721,5 +722,32 @@ test("ESPHome Hatch: edit, move, add and delete favorites; play a schedule now",
   form().querySelector(".danger").click();
   await settle(card);
   assert.deepEqual(requests.at(-1), { op: "ring_delete", i: 1, rev: 12 });
+  card.remove();
+});
+
+test("icons for the ESPHome firmware's renamed sounds", async () => {
+  const SEL = "select.hatch_stock_sound";
+  for (const [sound, icon] of [["Ocean (older recording)", "mdi:waves"], ["Brahms Lullaby", "mdi:music-note"], ["Water", "mdi:water"]]) {
+    const { card } = makeCard({ sound_entity: SEL }, { states: { [SEL]: { state: sound, attributes: { options: ["None", sound] } } } });
+    await card.updateComplete;
+    assert.equal(card.shadowRoot.querySelector(".shape ha-icon").icon, icon, sound);
+    card.remove();
+  }
+});
+
+test("ESPHome Hatch: a refusal without a revision keeps the form and shows the Hatch's words", async () => {
+  const msg = "Update the Hatch card or use the Hatch page to edit steps with event names";
+  const { card } = makeFirmwareCard({ show_schedule: true }, {
+    reply: (body) => (body.op === "sched_save" ? { status: 409, body: JSON.stringify({ ok: false, error: msg }) } : { status: 200, body: '{"ok":true}' }),
+  });
+  await settle(card);
+  card._openScheduleDialog();
+  await settle(card);
+  card._hfEdit(card._hfLists.scheds[0]);
+  await card.updateComplete;
+  [...card.shadowRoot.querySelectorAll(".hf-form .hf-actions button")].at(-1).click();
+  await settle(card);
+  assert.ok(card.shadowRoot.querySelector(".hf-form"), "the form stays open");
+  assert.equal(card.shadowRoot.querySelector(".hf-message.error").textContent.trim(), msg);
   card.remove();
 });

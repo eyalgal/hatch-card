@@ -77,6 +77,7 @@ const SOUND_ICON_MAP = {
     campfirelake: "mdi:campfire",
     birds: "mdi:bird",
     brahms: "mdi:music-note",
+    brahmslullaby: "mdi:music-note",
     twinkle: "mdi:star-shooting",
     rockabye: "mdi:music-box",
 };
@@ -114,7 +115,8 @@ function getSoundIcon(sound) {
     if (isNoSound(sound)) return null;
     const group = soundGroup(sound);
     if (group) return group.icon;
-    return SOUND_ICON_MAP[soundKey(sound)] || null;
+    // "Ocean (older recording)" on the ESPHome firmware gets Ocean's icon.
+    return SOUND_ICON_MAP[soundKey(sound)] || SOUND_ICON_MAP[soundKey(String(sound).replace(/\s*\(.*\)\s*$/, ''))] || null;
 }
 
 // "BrownNoise" -> "Brown Noise", "TimeForBed.BedtimeBirdCalls" -> "Bedtime Birdcalls".
@@ -942,6 +944,7 @@ class HatchCard extends i$1 {
                         scheds: Array.isArray(lists.scheds) ? lists.scheds : [],
                         schedRoom: lists.sched_room !== false,
                         ringRoom: lists.room == null || Number(lists.room) > 0,
+                        stepEvents: lists.step_events === true,
                         error: null,
                         at: Date.now(),
                     };
@@ -2194,6 +2197,10 @@ class HatchCard extends i$1 {
             this._hfDialogSet({ view: 'list', draft: null, busy: false, message: done, error: false, confirmDelete: false });
             return true;
         }
+        if (result.status === 409 && result.answer?.rev == null && result.answer?.error) {
+            this._hfDialogSet({ busy: false, message: result.answer.error, error: true });
+            return false;
+        }
         if (result.status === 409) {
             // Places and contents may have changed: start again from the new lists.
             await this._hfLoad({ force: true });
@@ -2231,7 +2238,7 @@ class HatchCard extends i$1 {
             once: d.once,
             sunrise: d.sunrise,
             step,
-            ...(d.plan ? { plan: d.plan } : {}),
+            ...(d.plan ? { plan: this._hfPlanRequest(d.plan) } : {}),
         };
         this._hfDialogSet({ busy: true, message: '', error: false });
         const saved = await this._hfSend(request);
@@ -2579,6 +2586,14 @@ class HatchCard extends i$1 {
         `;
     }
 
+    // The card sends a routine's steps whole, with their event names, so on
+    // firmware with step events it says so: a schedule that takes a favorite's
+    // routine may then drop names the old routine had.
+    _hfPlanRequest(plan) {
+        if (!plan) return null;
+        return this._hfLists?.stepEvents ? { ...plan, step_events: true } : plan;
+    }
+
     // A step as a request takes it: the light's color and brightness only when it is on.
     _hfStepRequest(s) {
         const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
@@ -2619,7 +2634,7 @@ class HatchCard extends i$1 {
             ...(d.i != null ? { i: d.i } : {}),
             name: String(d.name).trim().slice(0, 32),
             step: this._hfStepRequest(d.step),
-            ...(plan ? { plan } : {}),
+            ...(plan ? { plan: this._hfPlanRequest(plan) } : {}),
         }), 'Saved.');
     }
 

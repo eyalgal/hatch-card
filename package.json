@@ -11,10 +11,10 @@
   "author": "eyalgal",
   "license": "MIT",
   "devDependencies": {
-    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@rollup/plugin-node-resolve": "^16.1.0",
     "@rollup/plugin-terser": "^1.1.0",
-    "jsdom": "^26.1.0",
-    "rollup": "^4.56.0"
+    "jsdom": "^31.3.0",
+    "rollup": "^5.1.0"
   },
   "dependencies": {
     "lit": "^3.3.3"
